@@ -766,7 +766,7 @@ regressions, all Django/Compose, CodeQL and standards green. No new
 migration, data modification or dependency.
 
 
-## Sprint 28B — Ticket-detail close/reopen actions — In review
+## Sprint 28B — Ticket-detail close/reopen actions — Complete (#247)
 
 Allow a ticket editor to close or reopen a ticket from its detail page,
 avoiding unnecessary navigation to edit or queue pages. Reuse the existing
@@ -779,3 +779,20 @@ the actor and both transitions, view-only users cannot see or invoke buttons,
 anonymous users cannot invoke changes, existing CSRF and method checks still
 apply. No migration or dependency change. Django CI, Docker smoke, CodeQL
 and repository standards must pass before merge.
+
+
+## Sprint 28C — Ticket identifier search — In review
+
+Allow help-desk agents to find an incident by its exact numeric ticket ID
+through the existing search interface. Keep summary, description, requester,
+assignee and priority substring matching unchanged. Combine the ID match
+with the existing permissioned queue, status, owner, priority and age filters.
+Limit numeric conversion to values up to 18 digits, avoiding unbounded integer
+and database-PK overflow. Blank or unrecognized identifiers cannot show
+otherwise unrelated ticket data.
+
+Acceptance: both open and closed tickets found by exact ID; text matches
+remain intact; status and role restrictions cannot be bypassed; oversized and
+malformed search input fails safely; user-facing search label describes IDs.
+No database migration or added dependencies; targeted and full Django CI,
+Docker smoke, CodeQL and repo standards must pass.
