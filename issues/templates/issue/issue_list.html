@@ -1,13 +1,13 @@
 {% extends 'tickets/base.html' %}
 {% block search %}
    <form method="GET" action="{% url 'issues:search' %}">
-        <label class="visually-hidden" for="ticket-search">Search tickets by summary, description, requester, assignee or priority</label>
+        <label class="visually-hidden" for="ticket-search">Search tickets by ID, summary, description, requester, assignee or priority</label>
         {% if status != 'all' %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
         {% if priority %}<input type="hidden" name="priority" value="{{ priority }}">{% endif %}
         {% if assignee %}<input type="hidden" name="assignee" value="{{ assignee }}">{% endif %}
         {% if sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
         {% if age %}<input type="hidden" name="age" value="{{ age }}">{% endif %}
-        <input id="ticket-search" name="q" value="{{ request.GET.q }}" placeholder="Search tickets, people or priorities">
+        <input id="ticket-search" name="q" value="{{ request.GET.q }}" placeholder="Search ticket ID, text, people or priority">
         <button class="btn btn-primary" type="submit">
             Search
         </button>
