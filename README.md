@@ -428,3 +428,11 @@ counts only open tickets assigned to the current user that were created
 over three days ago and links to their similarly filtered personal queue.
 The count does not include other agents' assignments and is not an SLA
 breach indicator.
+
+
+### Quick close/reopen on ticket details
+
+Authorized ticket editors can use **Close this ticket** or **Reopen this
+ticket** on the detail page. These submit to the same CSRF-protected, audited
+status transition endpoint used by the ticket queues. View-only readers do not
+see the buttons.
