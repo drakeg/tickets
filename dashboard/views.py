@@ -27,6 +27,14 @@ def index(request):
             older_3=Count('pk', filter=Q(pub_date__lte=now - timedelta(days=3))),
             older_7=Count('pk', filter=Q(pub_date__lte=now - timedelta(days=7))),
         )
+    num_my_aging_3_days = (
+        Issue.objects.filter(
+            issue_open=True, assigned=request.user,
+            pub_date__lte=timezone.now() - timedelta(days=3),
+        ).count()
+        if request.user.is_authenticated and request.user.has_perm('issues.view_issue')
+        else 0
+    )
     num_unassigned_open = (
         Issue.objects.filter(issue_open=True, assigned__isnull=True).count()
         if request.user.has_perm('issues.view_issue') else 0
@@ -42,6 +50,7 @@ def index(request):
                  'num_open_issues':num_open_issues, 'percent_open_issues':percent_open_issues, 'max_open_issues':max_open_issues,
                  'num_aging_3_days':aging['older_3'], 'num_aging_7_days':aging['older_7'],
                  'num_unassigned_open':num_unassigned_open,
+                 'num_my_aging_3_days':num_my_aging_3_days,
                  'num_open_projects': num_open_projects, 'percent_open_projects': percent_open_projects,'max_open_projects': max_open_projects,
                  }
     )
