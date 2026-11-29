@@ -170,13 +170,19 @@ def search(request):
     query = request.GET.get('q', '').strip()
     issue_list = Issue.objects.none()
     if query:
-        issue_list = Issue.objects.filter(
+        criteria = (
             Q(summary__icontains=query)
             | Q(description__icontains=query)
             | Q(requestor_name__icontains=query)
             | Q(assigned__username__icontains=query)
             | Q(priority__name__icontains=query)
         )
+        # Exact numeric ticket lookups are common in support handoffs.
+        # Bound the length before integer conversion to avoid enormous PK
+        # values or database integer overflow for attacker-controlled input.
+        if query.isdecimal() and len(query) <= 18:
+            criteria |= Q(pk=int(query))
+        issue_list = Issue.objects.filter(criteria)
     return _issue_list(request, issue_list, 'Search results')
 
 
