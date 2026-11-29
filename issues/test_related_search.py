@@ -74,7 +74,7 @@ class TicketRelatedSearchTests(TestCase):
         _, response = self.search('Alice & Bob')
         self.assertContains(
             response,
-            'Search tickets by summary, description, requester, assignee or priority',
+            'Search tickets by ID, summary, description, requester, assignee or priority',
         )
         self.assertContains(response, 'Alice &amp; Bob')
         self.assertNotContains(response, 'value="Alice & Bob"')
