@@ -54,6 +54,7 @@
             <option value="oldest"{% if sort == 'oldest' %} selected{% endif %}>Oldest first</option>
         </select>
         <button type="submit" class="btn btn-primary">Filter</button>
+        <a class="btn btn-outline-secondary" href="{{ request.path }}" aria-label="Clear ticket filters">Clear filters</a>
     </form>
     {% if issue_list %}
 	<table class="table table-striped">

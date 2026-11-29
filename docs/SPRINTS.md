@@ -781,7 +781,7 @@ apply. No migration or dependency change. Django CI, Docker smoke, CodeQL
 and repository standards must pass before merge.
 
 
-## Sprint 28C — Ticket identifier search — In review
+## Sprint 28C — Ticket identifier search — Complete (#248)
 
 Allow help-desk agents to find an incident by its exact numeric ticket ID
 through the existing search interface. Keep summary, description, requester,
@@ -796,3 +796,18 @@ remain intact; status and role restrictions cannot be bypassed; oversized and
 malformed search input fails safely; user-facing search label describes IDs.
 No database migration or added dependencies; targeted and full Django CI,
 Docker smoke, CodeQL and repo standards must pass.
+
+
+## Sprint 28D — One-click ticket filter reset — In review
+
+Provide an obvious Clear filters action beside the ticket queue's filtering
+controls. It must discard current GET parameters and pagination while keeping
+the user in the same permissioned queue (all, assigned-to-me, unassigned, or
+search). Clearing search in its own route deliberately returns the existing
+safe empty search state rather than exposing every ticket.
+
+Acceptance: all queue types show a keyboard-accessible link, selected filters
+are omitted, route and assignment scope stay unchanged, and read permission is
+still enforced. No migrations, new dependencies or stored data changes.
+Verify targeted tests, full Django CI and Docker Compose smoke, CodeQL and
+repository standards before merge.

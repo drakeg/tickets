@@ -443,3 +443,11 @@ see the buttons.
 The ticket search field also accepts an exact numeric ticket ID. Searching
 by ID uses the same queue permissions and optional status, assignee, age,
 priority and CSV filters as ordinary ticket text searches.
+
+
+### Reset queue filters
+
+Use **Clear filters** next to the queue filters to discard status, priority,
+assignee, age, sorting, text and page selections. It preserves the current
+queue route and its permission boundaries. Resetting on the Search results
+page leaves the search empty until a new query is entered.
