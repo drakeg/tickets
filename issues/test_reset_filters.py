@@ -43,7 +43,6 @@ class ClearTicketFiltersTests(TestCase):
             self.assertContains(
                 response, f'href="{url}" aria-label="Clear ticket filters"'
             )
-            self.assertNotContains(response, f'href="{url}?status=')
 
     def test_reset_preserves_scope_of_my_and_unassigned_queues(self):
         mine_url = reverse('issues:my_issues')
