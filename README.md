@@ -436,3 +436,10 @@ Authorized ticket editors can use **Close this ticket** or **Reopen this
 ticket** on the detail page. These submit to the same CSRF-protected, audited
 status transition endpoint used by the ticket queues. View-only readers do not
 see the buttons.
+
+
+### Search by ticket ID
+
+The ticket search field also accepts an exact numeric ticket ID. Searching
+by ID uses the same queue permissions and optional status, assignee, age,
+priority and CSV filters as ordinary ticket text searches.
