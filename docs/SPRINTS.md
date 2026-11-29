@@ -738,7 +738,7 @@ dashboard-to-queue counts, tests for unauthorized users and no data/schema
 changes. Django CI, CodeQL, repository standards and Docker smoke green.
 
 
-## Sprint 27C — Unassigned open-ticket dashboard metric — In review
+## Sprint 27C — Unassigned open-ticket dashboard metric — Complete (#244)
 
 Show agents the number of open tickets with no current assignee and link
 directly to the existing unassigned queue filtered to open status. Respect
@@ -748,3 +748,19 @@ tables needed.
 
 Acceptance: count and linked queue agree, readers without access see neither
 card nor count, assignment changes update the metric, and full CI passes.
+
+
+## Sprint 28A — Personal aging ticket dashboard drilldown — In review
+
+Give ticket readers an actionable count of their own open requests created
+more than three days ago. The card links to the existing "Assigned to me"
+queue with status=open and age=3. Count only requests assigned to the
+authenticated current user, not the team's overall aging requests; never
+show this metric to accounts without issues.view_issue. Exclude closed and
+recent records. This is age-since-creation, not an SLA determination.
+
+Acceptance: dashboard count equals queue result for a user; cross-agent,
+closed, recent and unassigned tickets do not contribute. Anonymous and
+unauthorized accounts get no card and no count. Isolated request-level
+regressions, all Django/Compose, CodeQL and standards green. No new
+migration, data modification or dependency.
