@@ -39,6 +39,16 @@
         {% endif %}
     </div>
     {% endif %}
+    {% if perms.issues.view_issue and perms.issues.change_issue %}
+    <form method="post" action="{% url 'issues:issue_quick_status' issue.pk %}" class="mb-3">
+        {% csrf_token %}
+        {% if issue.issue_open %}
+        <button type="submit" name="action" value="close" class="btn btn-outline-secondary">Close this ticket</button>
+        {% else %}
+        <button type="submit" name="action" value="reopen" class="btn btn-outline-primary">Reopen this ticket</button>
+        {% endif %}
+    </form>
+    {% endif %}
     <h2>Description</h2>
     {{ issue.description|linebreaks }}
     <a class="btn btn-secondary" href="{% url 'issues:index' %}">Back to issues</a>
