@@ -750,7 +750,7 @@ Acceptance: count and linked queue agree, readers without access see neither
 card nor count, assignment changes update the metric, and full CI passes.
 
 
-## Sprint 28A — Personal aging ticket dashboard drilldown — In review
+## Sprint 28A — Personal aging ticket dashboard drilldown — Complete (#246)
 
 Give ticket readers an actionable count of their own open requests created
 more than three days ago. The card links to the existing "Assigned to me"
@@ -764,3 +764,18 @@ closed, recent and unassigned tickets do not contribute. Anonymous and
 unauthorized accounts get no card and no count. Isolated request-level
 regressions, all Django/Compose, CodeQL and standards green. No new
 migration, data modification or dependency.
+
+
+## Sprint 28B — Ticket-detail close/reopen actions — In review
+
+Allow a ticket editor to close or reopen a ticket from its detail page,
+avoiding unnecessary navigation to edit or queue pages. Reuse the existing
+permissioned, CSRF-protected status endpoint and audited state transition
+service, so no new mutation logic or change-history semantics are introduced.
+The action reflects current status and is hidden from read-only readers.
+
+Acceptance: editor can close and reopen from the detail page, audit captures
+the actor and both transitions, view-only users cannot see or invoke buttons,
+anonymous users cannot invoke changes, existing CSRF and method checks still
+apply. No migration or dependency change. Django CI, Docker smoke, CodeQL
+and repository standards must pass before merge.
