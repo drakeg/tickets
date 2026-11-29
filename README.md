@@ -419,3 +419,12 @@ reflect ticket creation age and do not represent a contractual SLA breach.
 The dashboard also shows **Unassigned open tickets** to ticket readers,
 with a direct link to the open, unassigned queue where authorized agents
 can claim work. Closed and assigned tickets do not contribute.
+
+
+### Personal aging queue
+
+Ticket readers see **My open tickets over 3 days** on the dashboard. It
+counts only open tickets assigned to the current user that were created
+over three days ago and links to their similarly filtered personal queue.
+The count does not include other agents' assignments and is not an SLA
+breach indicator.
