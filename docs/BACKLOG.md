@@ -47,7 +47,7 @@ provisional until refinement; no measured velocity or delivery dates are assumed
 | DASH-003 | P1 | As an agent, see my own aging open tickets and drill directly into that filtered queue | 2 | 28A | Done (#246) | TKT-019 age filter and my queue |
 | TKT-020 | P1 | As an authorized agent, close or reopen a ticket from its detail page with audited actions | 2 | 28B | Done (#247) | TKT-014 status route and audit |
 | TKT-021 | P1 | As a help-desk reader, locate a ticket by its exact numeric identifier without changing role restrictions | 2 | 28C | Done (#248) | TKT-002 search and ticket permission gate |
-| TKT-022 | P1 | As a help-desk reader, reset ticket queue filters without losing my queue scope | 2 | 28D | In review | TKT-010–013 filters |
+| TKT-022 | P1 | As a help-desk reader, reset ticket queue filters without losing my queue scope | 2 | 28D | Done (#249) | TKT-010–013 filters |
 | TKT-004 | P1 | As a maintainer, find priorities, acceptance criteria, and sprint evidence in the repo | 2 | 6 | Done (#196) | None |
 | TKT-005 | P1 | As an authorized agent, close/reopen a ticket using protected POST actions | 5 | 7 | Done (#197) | Explicit issues.change_issue permission |
 | TKT-006 | P1 | As an authorized agent, change assignment and priority | 5 | 7 | Done (#197) | TKT-005 permission policy |
