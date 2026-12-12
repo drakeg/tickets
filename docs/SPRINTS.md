@@ -798,7 +798,7 @@ No database migration or added dependencies; targeted and full Django CI,
 Docker smoke, CodeQL and repo standards must pass.
 
 
-## Sprint 28D — One-click ticket filter reset — In review
+## Sprint 28D — One-click ticket filter reset — Complete (#249)
 
 Provide an obvious Clear filters action beside the ticket queue's filtering
 controls. It must discard current GET parameters and pagination while keeping
