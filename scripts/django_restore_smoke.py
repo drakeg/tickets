@@ -68,6 +68,26 @@ def rehearse(snapshot):
             Article.objects.select_related("source_issue"),
         ):
             list(queryset[:1])
+        # Exercise URL routing, template rendering and the auth boundary using
+        # Django's in-process client. Only the disposable restored copy is used.
+        from django.test import Client, override_settings
+        from django.urls import reverse
+
+        client = Client(enforce_csrf_checks=True)
+        with override_settings(ALLOWED_HOSTS=["testserver"]):
+            for url in (reverse("login"), reverse("dashboard:index")):
+                response = client.get(url)
+                if response.status_code != 200:
+                    raise RuntimeError("Restored application HTTP smoke check failed")
+            for url in (
+                reverse("issues:index"),
+                reverse("inventory:index"),
+                reverse("projects:index"),
+                reverse("knowledgebase:index"),
+            ):
+                response = client.get(url)
+                if response.status_code != 302 or "/login/" not in response["Location"]:
+                    raise RuntimeError("Restored application access boundary failed")
         connection.close()
     return True
 
@@ -80,7 +100,7 @@ def main(argv=None):
         rehearse(args.snapshot)
     except (OSError, sqlite3.Error, ValueError, RuntimeError) as error:
         parser.exit(1, f"Restore rehearsal failed: {error}\n")
-    print("Isolated Django schema, migrations and ORM restore rehearsal passed")
+    print("Isolated Django schema, migrations and ORM restore rehearsal passed; HTTP and anonymous access checks passed")
 
 
 if __name__ == "__main__":

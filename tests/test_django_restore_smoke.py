@@ -57,6 +57,7 @@ Project.objects.create(requestor_name='tester',summary='Fixture',description='Pr
         proc = self.command(SCRIPT, "--snapshot", self.snapshot)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("rehearsal passed", proc.stdout)
+        self.assertIn("HTTP and anonymous access checks passed", proc.stdout)
         self.assertEqual(self.live.read_bytes(), original)
         self.assertTrue(self.snapshot.exists())
 
