@@ -100,7 +100,7 @@ def main(argv=None):
         rehearse(args.snapshot)
     except (OSError, sqlite3.Error, ValueError, RuntimeError) as error:
         parser.exit(1, f"Restore rehearsal failed: {error}\n")
-    print("Isolated Django schema, migrations and ORM restore rehearsal passed")
+    print("Isolated Django schema, migrations and ORM restore rehearsal passed; HTTP and anonymous access checks passed")
 
 
 if __name__ == "__main__":
