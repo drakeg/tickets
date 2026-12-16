@@ -44,5 +44,47 @@ class SocialAuthDependencySecurityTests(unittest.TestCase):
         )
 
 
+
+
+class RequestsDependencySecurityTests(unittest.TestCase):
+    """CVE-2024-47081: require requests >= 2.32.4 in manifests and environments."""
+
+    @staticmethod
+    def release(version):
+        match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:\.post\d+)?", version)
+        if match is None:
+            raise ValueError(f"Cannot verify requests release: {version}")
+        return tuple(map(int, match.groups()))
+
+    @staticmethod
+    def pinned_version():
+        requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+        pinned = [
+            line.split("#", 1)[0].strip().partition("==")[2].strip()
+            for line in requirements.splitlines()
+            if line.split("#", 1)[0].strip().lower().startswith("requests==")
+        ]
+        if len(pinned) != 1:
+            raise AssertionError("Expected one exact requests version pin")
+        return pinned[0]
+
+    def test_manifest_pin_is_patched(self):
+        self.assertGreaterEqual(
+            self.release(self.pinned_version()), (2, 32, 4),
+            "CVE-2024-47081: requests requirement must exclude vulnerable versions",
+        )
+
+    def test_installed_version_matches_secure_pin(self):
+        installed = metadata.version("requests")
+        self.assertGreaterEqual(
+            self.release(installed), (2, 32, 4),
+            f"CVE-2024-47081: installed requests {installed} is vulnerable",
+        )
+        self.assertEqual(
+            installed, self.pinned_version(),
+            "Resolved requests version differs from the manifest pin",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
