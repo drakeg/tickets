@@ -25,3 +25,17 @@ a hardened public production deployment. Use trusted LAN access only for
 development; before internet exposure, set `DJANGO_DEBUG=false`, configure a
 unique secret and allowed hosts, TLS/reverse proxy, backups, and a supported
 production WSGI/ASGI server.
+
+
+## CVE-2025-61783 / unused social-auth dependency
+
+ServDesk authenticates with Django's built-in auth, not social OAuth. The
+legacy direct `social-auth-app-django` dependency was removed because it was
+unused and versions below 5.6.0 permit unsafe account association under certain
+social-login configurations (GHSA-wv4w-6qv2-qqfg). CI checks the **resolved**
+Python environment for unexpected reintroduction of this package. If social
+login is introduced later, it requires a separate security review, explicit
+provider email-verification policy, and the patched version or newer. Rebuild
+and redeploy running images to apply the change; do not assume source updates
+replace packages inside already-running containers. Check deployed package
+inventory before resolving older scanner findings.
