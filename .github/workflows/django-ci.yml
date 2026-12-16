@@ -84,3 +84,8 @@ jobs:
 
       - name: Verify Django in Compose
         run: docker compose run --rm test python manage.py check
+
+      - name: Verify security dependency guard in the Docker image
+        run: |
+          docker compose run --rm test python -m pip check
+          docker compose run --rm test python -m unittest discover -s tests -p 'test_dependency_security.py' -v
