@@ -811,3 +811,15 @@ are omitted, route and assignment scope stay unchanged, and read permission is
 still enforced. No migrations, new dependencies or stored data changes.
 Verify targeted tests, full Django CI and Docker Compose smoke, CodeQL and
 repository standards before merge.
+
+
+## Sprint 29A — Restored application HTTP smoke — In review
+
+Extend OPS-001's read-only snapshot rehearsal to verify login/dashboard page
+rendering and anonymous access restrictions for all four protected modules on
+a disposable copy. In-process Django test client is used; no service is
+exposed and the live SQLite volume is never opened for writes. Keep migration,
+foreign-key, model-join checks and source preservation assertions. No schema
+migration or dependency changes. Acceptance: synthetic CI snapshot passes all
+HTTP and authorization assertions; unmigrated snapshots remain rejected; full
+Django CI, Docker smoke, CodeQL and repository standards pass before merge.

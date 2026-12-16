@@ -67,7 +67,10 @@ python scripts/django_restore_smoke.py --snapshot backups/tickets-YYYYMMDDTHHMMS
 
 This verification creates a **temporary copy**, points `DJANGO_DB_PATH` at the
 copy before Django initializes, and reads it without modifying the original
-snapshot or the live Compose volume. It does not print customer records or
+snapshot or the live Compose volume. It also performs in-process Django HTTP
+GET smoke checks against the restored copy: the login and dashboard pages must
+render successfully and anonymous access to tickets, inventory, projects, and
+knowledge must redirect to login. No external listener is started. It does not print customer records or
 credentials. Pending migrations, broken foreign keys or ORM schema errors cause
 failure. The snapshot must correspond to the application code/migrations being
 tested.
@@ -78,5 +81,5 @@ backup, validates the restored ORM queries, and confirms the source was unchange
 It does not modify production or local persistent database files.
 
 A complete operator disaster-recovery rehearsal still needs a separate isolated
-web container, functional login/UI checks, backup scheduling and approved
+web container, real sign-in and authenticated end-to-end UI checks, backup scheduling and approved
 retention rules. Do not substitute the integrity test for that full drill.

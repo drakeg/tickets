@@ -94,7 +94,7 @@ security/build defects take priority and displace named scope explicitly.
 | STD-001 | P1 | Verify stack, add true README badges, agent and release guidance, remove inaccurate security placeholders | 19A | Done (#218) |
 | OPS-002 | P1 | Document configurable LAN host access without risking existing SQLite data | 19A | Done (#218); LAN HTTP checked |
 | SMB-001 | P1 | Demonstrate ticket/asset/project/knowledge workflows for a 2–10 agent pilot; interview operators | 19B | Automated demo in review; customer discovery remains unvalidated |
-| OPS-001 | P2 | Safe SQLite backup and isolated Django schema/ORM recovery checks | 19B | Snapshot utility done (#219); Django smoke in review; full web restore pending |
+| OPS-001 | P2 | Safe SQLite backup and isolated Django schema/ORM recovery checks | 19B/29A | Snapshot utility done (#219); HTTP routing/access smoke in review; full interactive web restore pending |
 | STD-002 | P2 | Release-readiness gate, badge drift validation, repeatable demo smoke test | 19B | Badge validation done (#218); demo smoke in review |
 
 Commercialization hypothesis: independent IT support providers and small internal
