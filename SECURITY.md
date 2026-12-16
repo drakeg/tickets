@@ -27,15 +27,19 @@ unique secret and allowed hosts, TLS/reverse proxy, backups, and a supported
 production WSGI/ASGI server.
 
 
-## CVE-2025-61783 / unused social-auth dependency
+## CVE-2025-61783 / Djoser transitive dependency
 
-ServDesk authenticates with Django's built-in auth, not social OAuth. The
-legacy direct `social-auth-app-django` dependency was removed because it was
-unused and versions below 5.6.0 permit unsafe account association under certain
-social-login configurations (GHSA-wv4w-6qv2-qqfg). CI checks the **resolved**
-Python environment for unexpected reintroduction of this package. If social
-login is introduced later, it requires a separate security review, explicit
-provider email-verification policy, and the patched version or newer. Rebuild
-and redeploy running images to apply the change; do not assume source updates
-replace packages inside already-running containers. Check deployed package
-inventory before resolving older scanner findings.
+ServDesk uses native Django login and does not enable social OAuth, but
+`djoser==2.3.5` **requires** `social-auth-app-django>=5.0.0,<8.0.0` as a
+transitive dependency. Removing only the direct requirement does **not**
+remove the package from the runtime image. Therefore `requirements.txt`
+must enforce `social-auth-app-django>=5.6.0` (the first patched release for
+GHSA-wv4w-6qv2-qqfg). CI checks the actually installed distribution in
+Python 3.12 and the Docker image's Python 3.15 environment, and checks
+that no social OAuth Django app/backend has been enabled. Future OAuth
+integration needs an explicit provider/email-association security review.
+
+To remediate existing installations, rebuild and redeploy from current
+requirements and check the installed distribution, not merely the manifest.
+A historical scanner issue referencing 5.4.3/Python 3.9 does not establish
+that a current 3.12/3.15 deployment is vulnerable.
