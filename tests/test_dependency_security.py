@@ -5,6 +5,7 @@ ServDesk uses Django's native session authentication; a future social login
 feature must receive its own security review before reintroducing this package.
 """
 from importlib import metadata
+import os
 from pathlib import Path
 import unittest
 
@@ -27,6 +28,7 @@ class UnusedSocialAuthDependencyTests(unittest.TestCase):
             metadata.version("social-auth-app-django")
 
     def test_no_social_auth_backend_or_django_app_enabled(self):
+        os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'tickets.settings')
         from django.conf import settings
 
         self.assertNotIn("social_django", settings.INSTALLED_APPS)
