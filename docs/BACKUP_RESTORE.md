@@ -82,7 +82,8 @@ It does not print customer records or credentials. Pending migrations, broken fo
 failure. The snapshot must correspond to the application code/migrations being
 tested.
 
-The synthetic CI rehearsal creates a temporary migrated Django database,
+The synthetic CI rehearsal runs under Python 3.12 and inside an isolated
+Python 3.15 Docker Compose test service. It creates a temporary migrated Django database,
 populates one ticket, asset, project and knowledge article, takes an online
 backup, validates the restored ORM queries, and confirms the source was unchanged.
 It does not modify production or local persistent database files.
