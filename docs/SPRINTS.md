@@ -837,3 +837,14 @@ social OAuth backends remain disabled. Preserve all Django tests and existing
 API behavior. Rebuild deployed images and verify installed versions before
 declaring an environment remediated; do not assume a historical Mend report
 reflects current runtime dependencies. No migration or data changes.
+
+## Security maintenance — CVE-2024-47081 (issue #120) — In review
+
+The archived Mend alert reports `requests==2.32.0`; current requirements
+already pin patched `requests==2.34.2`. Add regression tests to enforce
+version >=2.32.4 and exact installed-versus-manifest agreement in Python 3.12
+CI and Python 3.15 Docker, reusing existing dependency security checks.
+Acceptance: no unrelated dependency bump, all Django functional tests, Docker
+smoke, migration checks, CodeQL, and repository standards pass. Existing
+deployments and scanner results require separate verification. No migration
+or data change.
