@@ -107,4 +107,4 @@ criteria with actual operators before setting price or claiming demand.
 
 | ID | Priority | Outcome | State |
 |---|---|---|---|
-| SEC-121 | P1 | Remove unused social-auth-app-django; prevent any dependency from reintroducing it in both CI and Docker; rebuild deployed images; reconcile the historical Mend advisory #121 only after passing checks | In review |
+| SEC-121 | P1 | Enforce patched social-auth-app-django floor for Djoser transitive dependency; verify resolved versions in CI and Docker; rebuild deployed images; reconcile #121 after passing checks | In review |
