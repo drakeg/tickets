@@ -827,14 +827,13 @@ Django CI, Docker smoke, CodeQL and repository standards pass before merge.
 
 ## Security maintenance — CVE-2025-61783 — In review (issue #121)
 
-The old dependency scanner found social-auth-app-django 5.4.3 (vulnerable to
-third-party account association). The requirements floor was raised to 5.6.0
-in #250. Audit of active installed apps, URLs, and sign-in views found no social
-OAuth integration: ServDesk uses Django's built-in authentication. Remove the
-unused direct dependency rather than shipping an unnecessary authentication
-package. CI now checks the resolved environment and fails if the removed
-package is installed again, catching transitive reintroduction. Existing
-Django tests, system/migration checks, Docker smoke, CodeQL and standards checks
-must pass before merging. Operators must rebuild/redeploy environments from
-current requirements; an older deployed image is not fixed merely by a Git
-change. A historic scanner alert is not evidence of current installation.
+The 2025 Mend report found social-auth-app-django 5.4.3. PR #250 raised
+the floor to the first patched release, 5.6.0. CI demonstrated that Djoser
+2.3.5 still pulls social-auth-app-django transitively even after the
+direct requirement is removed. Retain the explicit patched floor rather than
+breaking the existing Djoser routes; add a resolved-distribution version
+regression guard for Python 3.12 and Python 3.15 Docker and verify that
+social OAuth backends remain disabled. Preserve all Django tests and existing
+API behavior. Rebuild deployed images and verify installed versions before
+declaring an environment remediated; do not assume a historical Mend report
+reflects current runtime dependencies. No migration or data changes.
