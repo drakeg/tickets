@@ -43,3 +43,18 @@ To remediate existing installations, rebuild and redeploy from current
 requirements and check the installed distribution, not merely the manifest.
 A historical scanner issue referencing 5.4.3/Python 3.9 does not establish
 that a current 3.12/3.15 deployment is vulnerable.
+
+## CVE-2024-47081 / Requests .netrc credential exposure
+
+A historical Mend scan identified `requests==2.32.0` in Python 3.9.
+Versions before `2.32.4` may disclose .netrc credentials through specially
+crafted URLs (GHSA-9hjg-9r4m-mvj7). ServDesk currently pins
+`requests==2.34.2`, above the fixed version. The security regression suite
+checks both the exact manifest pin and the installed distribution (including
+agreement between the two) under Python 3.12 and the Python 3.15 Docker image.
+Keep `pip check` enabled to detect inconsistent resolved dependencies.
+
+Previously built images are not changed by Git commits. Rebuild and redeploy
+running services, then inspect installed versions before closing any
+deployment-specific alert. No `trust_env=False` workaround is needed with a
+patched library.
