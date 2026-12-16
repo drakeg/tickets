@@ -823,3 +823,17 @@ foreign-key, model-join checks and source preservation assertions. No schema
 migration or dependency changes. Acceptance: synthetic CI snapshot passes all
 HTTP and authorization assertions; unmigrated snapshots remain rejected; full
 Django CI, Docker smoke, CodeQL and repository standards pass before merge.
+
+
+## Security maintenance — CVE-2025-61783 — In review (issue #121)
+
+The 2025 Mend report found social-auth-app-django 5.4.3. PR #250 raised
+the floor to the first patched release, 5.6.0. CI demonstrated that Djoser
+2.3.5 still pulls social-auth-app-django transitively even after the
+direct requirement is removed. Retain the explicit patched floor rather than
+breaking the existing Djoser routes; add a resolved-distribution version
+regression guard for Python 3.12 and Python 3.15 Docker and verify that
+social OAuth backends remain disabled. Preserve all Django tests and existing
+API behavior. Rebuild deployed images and verify installed versions before
+declaring an environment remediated; do not assume a historical Mend report
+reflects current runtime dependencies. No migration or data changes.

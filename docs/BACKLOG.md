@@ -101,3 +101,10 @@ Commercialization hypothesis: independent IT support providers and small interna
 help desks need affordable ticket triage, asset lookup and reusable solutions.
 Hypothetical pilot: one tenant, 2–10 agents; validate workflows and purchasing
 criteria with actual operators before setting price or claiming demand.
+
+
+## Security maintenance — CVE-2025-61783
+
+| ID | Priority | Outcome | State |
+|---|---|---|---|
+| SEC-121 | P1 | Enforce patched social-auth-app-django floor for Djoser transitive dependency; verify resolved versions in CI and Docker; rebuild deployed images; reconcile #121 after passing checks | In review |
