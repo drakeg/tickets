@@ -61,6 +61,8 @@ models and their foreign-key joins** against a disposable copy:
 ```bash
 # From a local Python environment with requirements.txt installed:
 python scripts/django_restore_smoke.py --snapshot backups/tickets-YYYYMMDDTHHMMSSZ.sqlite3
+# Optional: validate synthetic sign-in and module RBAC on the disposable copy
+python scripts/django_restore_smoke.py --snapshot backups/tickets-YYYYMMDDTHHMMSSZ.sqlite3 --authenticated
 
 # Or inside an isolated test container with an explicitly mounted snapshot.
 ```
@@ -70,8 +72,13 @@ copy before Django initializes, and reads it without modifying the original
 snapshot or the live Compose volume. It also performs in-process Django HTTP
 GET smoke checks against the restored copy: the login and dashboard pages must
 render successfully and anonymous access to tickets, inventory, projects, and
-knowledge must redirect to login. No external listener is started. It does not print customer records or
-credentials. Pending migrations, broken foreign keys or ORM schema errors cause
+knowledge must redirect to login. With `--authenticated`, it creates temporary
+synthetic accounts **only in the isolated copy**, tests password-based sign-in,
+checks that a temporary superuser can open all four modules, and ensures an
+unprivileged synthetic account receives 403 responses. This is not a production
+credential test, real-browser test, or deployment validation. No external listener
+is started. The supplied snapshot and live Compose volume remain unchanged.
+It does not print customer records or credentials. Pending migrations, broken foreign keys or ORM schema errors cause
 failure. The snapshot must correspond to the application code/migrations being
 tested.
 
@@ -81,5 +88,5 @@ backup, validates the restored ORM queries, and confirms the source was unchange
 It does not modify production or local persistent database files.
 
 A complete operator disaster-recovery rehearsal still needs a separate isolated
-web container, real sign-in and authenticated end-to-end UI checks, backup scheduling and approved
-retention rules. Do not substitute the integrity test for that full drill.
+web container, real-browser checks, deployment configuration validation, backup
+scheduling and approved retention rules. Do not substitute the integrity test for that full drill.

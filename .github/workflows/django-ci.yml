@@ -50,7 +50,7 @@ jobs:
       - name: Run functional tests (including SMB demo smoke)
         run: python manage.py test --verbosity 2
 
-      - name: Verify isolated Django snapshot recovery
+      - name: Verify isolated Django snapshot recovery and synthetic sign-in
         run: python -m unittest discover -s tests -p 'test_django_restore_smoke.py' -v
 
   docker-smoke:

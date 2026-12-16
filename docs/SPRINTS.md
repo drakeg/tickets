@@ -813,7 +813,7 @@ Verify targeted tests, full Django CI and Docker Compose smoke, CodeQL and
 repository standards before merge.
 
 
-## Sprint 29A — Restored application HTTP smoke — In review
+## Sprint 29A — Restored application HTTP smoke — Complete (#252)
 
 Extend OPS-001's read-only snapshot rehearsal to verify login/dashboard page
 rendering and anonymous access restrictions for all four protected modules on
@@ -848,3 +848,24 @@ Acceptance: no unrelated dependency bump, all Django functional tests, Docker
 smoke, migration checks, CodeQL, and repository standards pass. Existing
 deployments and scanner results require separate verification. No migration
 or data change.
+
+
+## Sprint 29B — Authenticated recovery rehearsal — In review
+
+Goal: prove that a restored SQLite snapshot can authenticate a synthetic user
+and serve all four permissioned modules after the schema/anonymous checks.
+Add an opt-in `--authenticated` mode to the isolated Django restore smoke tool.
+It creates a temporary privileged account and temporary no-role account inside
+**only** the disposable restored copy, exercises password-based login, ticket,
+inventory, project and knowledge list views, and checks 403 permission denial
+for the no-role account. The source snapshot and live DB must remain byte-for-byte
+unchanged, with generated credentials never printed. Existing unauthenticated
+checks remain the default. CI exercises the new mode using an entirely synthetic
+snapshot. No schema migration, new dependency, or external web listener.
+
+Acceptance: synthetic login works; each module returns 200 for authorized
+operator and 403 for an authenticated no-role account; original snapshot and
+source DB remain unchanged; malformed/unmigrated snapshot still rejected;
+Python/Django functional tests, migration drift, Docker smoke, CodeQL and
+repository standards pass before merging. Follow-up: actual browser and separate
+container recovery drill with approved backup retention policy.

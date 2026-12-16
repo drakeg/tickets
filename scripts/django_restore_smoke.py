@@ -6,6 +6,7 @@ an application/schema-read smoke test, not a full interactive restore drill.
 import argparse
 import io
 import os
+import secrets
 from pathlib import Path
 import shutil
 import sqlite3
@@ -19,7 +20,7 @@ if str(ROOT) not in sys.path:
 from scripts.sqlite_backup import _integrity_check
 
 
-def rehearse(snapshot):
+def rehearse(snapshot, authenticated=False):
     snapshot = Path(snapshot).expanduser().resolve(strict=True)
     if not snapshot.is_file():
         raise ValueError("Snapshot must be a regular file")
@@ -88,6 +89,44 @@ def rehearse(snapshot):
                 response = client.get(url)
                 if response.status_code != 302 or "/login/" not in response["Location"]:
                     raise RuntimeError("Restored application access boundary failed")
+        if authenticated:
+            # Synthetic credentials and records are created ONLY inside the
+            # disposable restored copy after its location and schema checks.
+            # Do not use real users or change the caller's snapshot.
+            User = get_user_model()
+            username = "restore-smoke-" + secrets.token_hex(8)
+            password = secrets.token_urlsafe(32)
+            operator = User.objects.create_superuser(
+                username=username, email="", password=password,
+            )
+            unauthorised = User.objects.create_user(
+                username=username + "-reader", password=secrets.token_urlsafe(32),
+            )
+            with override_settings(ALLOWED_HOSTS=["testserver"]):
+                client = Client(enforce_csrf_checks=True)
+                if not client.login(username=username, password=password):
+                    raise RuntimeError("Restored application synthetic login failed")
+                for url in (
+                    reverse("issues:index"),
+                    reverse("inventory:index"),
+                    reverse("projects:index"),
+                    reverse("knowledgebase:index"),
+                ):
+                    if client.get(url).status_code != 200:
+                        raise RuntimeError("Restored authenticated module HTTP check failed")
+                client.logout()
+                client.force_login(unauthorised)
+                for url in (
+                    reverse("issues:index"),
+                    reverse("inventory:index"),
+                    reverse("projects:index"),
+                    reverse("knowledgebase:index"),
+                ):
+                    if client.get(url).status_code != 403:
+                        raise RuntimeError("Restored module permission boundary failed")
+                client.logout()
+            # No real source records were modified. Both test accounts and
+            # session data disappear with the disposable restored database.
         connection.close()
     return True
 
@@ -95,12 +134,16 @@ def rehearse(snapshot):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", required=True)
+    parser.add_argument("--authenticated", action="store_true",
+                        help="Test synthetic sign-in and module permissions in the isolated copy")
     args = parser.parse_args(argv)
     try:
-        rehearse(args.snapshot)
+        rehearse(args.snapshot, authenticated=args.authenticated)
     except (OSError, sqlite3.Error, ValueError, RuntimeError) as error:
         parser.exit(1, f"Restore rehearsal failed: {error}\n")
     print("Isolated Django schema, migrations and ORM restore rehearsal passed; HTTP and anonymous access checks passed")
+    if args.authenticated:
+        print("Synthetic authenticated module and permission checks passed")
 
 
 if __name__ == "__main__":

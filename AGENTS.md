@@ -19,7 +19,7 @@ Scope: **only** `drakeg/tickets`. Use [Mad Mallard Repository Standards](https:/
 
 Sprint 18B audited bulk ticket status actions: complete (#217).
 Sprint 19A standards/README/agent/release/CI validation: independent PR.
-Next: isolate and prove a backup/restore rehearsal, then validate an SMB operator demo.
+Next: validate Sprint 29B synthetic authenticated restore rehearsal, then exercise an SMB operator demo in an isolated environment.
 
 ## Badge validation
 
