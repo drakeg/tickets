@@ -36,7 +36,7 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
 
-      - name: Verify resolved dependencies and obsolete social-auth removal
+      - name: Verify patched transitive social-auth dependency
         run: |
           python -m pip check
           python -m unittest discover -s tests -p 'test_dependency_security.py' -v
@@ -85,7 +85,7 @@ jobs:
       - name: Verify Django in Compose
         run: docker compose run --rm test python manage.py check
 
-      - name: Verify security dependency guard in the Docker image
+      - name: Verify patched dependency guard in the Docker image
         run: |
           docker compose run --rm test python -m pip check
           docker compose run --rm test python -m unittest discover -s tests -p 'test_dependency_security.py' -v
