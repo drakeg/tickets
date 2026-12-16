@@ -108,3 +108,9 @@ criteria with actual operators before setting price or claiming demand.
 | ID | Priority | Outcome | State |
 |---|---|---|---|
 | SEC-121 | P1 | Enforce patched social-auth-app-django floor for Djoser transitive dependency; verify resolved versions in CI and Docker; rebuild deployed images; reconcile #121 after passing checks | In review |
+
+## CVE-2024-47081 security follow-up
+
+| ID | Priority | Outcome | State |
+|---|---|---|---|
+| SEC-120 | P1 | Protect the patched exact requests pin with installed-version regression tests in CI and Docker; reconcile historical Mend #120 after validation and deployment inventory | In review |
