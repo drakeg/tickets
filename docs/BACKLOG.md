@@ -114,3 +114,34 @@ criteria with actual operators before setting price or claiming demand.
 | ID | Priority | Outcome | State |
 |---|---|---|---|
 | SEC-120 | P1 | Protect the patched exact requests pin with installed-version regression tests in CI and Docker; reconcile historical Mend #120 after validation and deployment inventory | In review |
+
+## Paperclip integration — planned standalone plugin (issue #258)
+
+This work is intended for the **existing Paperclip installation**, but installing
+or modifying that installation is explicitly deferred to the separate Paperclip
+chat after a tested plugin release is available. The ServDesk API work belongs
+in this repository; the plugin should be an independent public repository,
+provisionally `drakeg/paperclip-servdesk`, after verifying official SDK and
+installed-version compatibility. Do not treat the proposal as already deployed.
+
+| ID | Priority | User outcome | Points | State | Dependency |
+|---|---|---|---:|---|---|
+| PCL-001 | P1 | Confirm Paperclip's actual installed version, SDK/plugin extension contract, event model, license and secure connection architecture | 3 | Ready for discovery | #258; official SDK, existing install compatibility |
+| PCL-002 | P1 | Expose versioned, scoped, authenticated ticket list/detail and permitted write endpoints with RBAC, audit and rate limits | 8 | Planned | PCL-001; API-001 policy and service boundaries |
+| PCL-003 | P1 | Package independent open-source Paperclip plugin with manifest, connection UI, secret handling, health checks, Docker and CI | 5 | Planned | PCL-001; independent repo and license checks |
+| PCL-004 | P1 | Import/link tickets to Paperclip tasks with stable external IDs, idempotency, agent routing and reconnect/replay safety | 5 | Planned | PCL-002 and PCL-003 |
+| PCL-005 | P1 | Return AI-generated draft solutions and audited status suggestions only through explicit human approval | 5 | Planned | PCL-004; permission-scoped writeback |
+| PCL-006 | P1 | Verify synthetic end-to-end integration, negative permissions, duplicate protection, install/upgrade/rollback runbook and release handoff | 5 | Planned | PCL-005; test environments, supported versions |
+
+**MVP exit gate:** tested connection to a compatible Paperclip instance;
+a synthetic ServDesk ticket appears once as a linked Paperclip task; an
+authorized agent can draft a proposed resolution; an operator can approve or
+reject the proposal; only approved writes reach ServDesk with an audit record.
+Retries do not duplicate tickets or loop indefinitely. Unauthorized or
+cross-customer actions are rejected. Publish an installable versioned plugin
+with documentation and a clear handoff for the separate Paperclip chat.
+
+**Commercialization:** SMB internal help desks and small MSPs (2–10 agents).
+Keep a free self-hostable community path and evaluate a paid managed/support
+offering only after measuring real operator setup time, throughput, review
+effort and willingness to pay. No demand, revenue or pilot is assumed.
