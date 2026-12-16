@@ -850,7 +850,7 @@ deployments and scanner results require separate verification. No migration
 or data change.
 
 
-## Sprint 29B — Authenticated recovery rehearsal — In review
+## Sprint 29B — Authenticated recovery rehearsal — Complete (#256)
 
 Goal: prove that a restored SQLite snapshot can authenticate a synthetic user
 and serve all four permissioned modules after the schema/anonymous checks.
@@ -869,3 +869,16 @@ source DB remain unchanged; malformed/unmigrated snapshot still rejected;
 Python/Django functional tests, migration drift, Docker smoke, CodeQL and
 repository standards pass before merging. Follow-up: actual browser and separate
 container recovery drill with approved backup retention policy.
+
+
+## Sprint 29C — Docker recovery verification — In review
+
+Extend the Python 3.15 Docker Compose CI smoke job to run the already-tested
+synthetic SQLite backup, migration, HTTP and authenticated permission rehearsal.
+This catches environment-specific restore regressions across both the supported
+Python 3.12 CI interpreter and the production-like Docker interpreter, using an
+isolated test service with no live `tickets_data` volume. Acceptance: full
+Django suite and restore rehearsal pass, container checks remain green, no
+schema changes, no customer data touched, and the existing CodeQL and standards
+checks remain successful. This still is not an external browser or deployed
+multi-container recovery test.
