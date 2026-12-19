@@ -882,3 +882,38 @@ Django suite and restore rehearsal pass, container checks remain green, no
 schema changes, no customer data touched, and the existing CodeQL and standards
 checks remain successful. This still is not an external browser or deployed
 multi-container recovery test.
+
+## Planned Paperclip integration — issue #258 (not yet started)
+
+**Objective:** Build a stand-alone, commercially viable Paperclip plugin that
+connects existing ServDesk ticket operations to supervised Paperclip AI agents,
+then hand off a verified install artifact for activation in the separate
+Paperclip chat. The current Paperclip installation must remain unchanged here.
+
+- **Sprint PCL-A — Discovery and API contract:** determine the installed
+  Paperclip version and official SDK extension hooks; agree on stable ticket
+  identifiers, connector scopes, credential storage, external links, event
+  transport, replay and source-of-truth semantics. Document license review.
+- **Sprint PCL-B — ServDesk API:** implement explicitly scoped ticket-read
+  endpoints and guarded changes using existing permission and audit services.
+  Protect against cross-customer data leakage and unauthorized writes; add
+  contract, pagination and negative authorization tests.
+- **Sprint PCL-C — Standalone plugin:** public independent repo with manifest,
+  SDK integration, configuration UI, connection validation, Docker test
+  environment, README, AGENTS, CONTRIBUTING, SPRINTS, BACKLOG, RELEASES,
+  verified badges and automated checks.
+- **Sprint PCL-D — Ticket sync and supervised workflow:** import tickets,
+  link/route to agents, deduplicate retries and reconcile failures; draft
+  resolutions, approve explicitly, write back audited results.
+- **Sprint PCL-E — Integration, release, and handoff:** test synthetic ticket
+  round trips, non-owner denial, rejected suggestions, transient connectivity,
+  resume/replay and duplicate deliveries. Deliver tagged installable plugin,
+  compatibility matrix, rollback instructions, operator checklist and handoff
+  to the Paperclip chat. Production activation is separate.
+
+**Acceptance gate:** working MVP in isolated test environments, correct
+permissions and durable linkage, passing application/plugin CI, documented
+install/upgrade/rollback; actual Paperclip installation and a customer pilot
+must not be claimed complete until separately executed and verified.
+**Commercial hypothesis:** independent SMB IT departments and MSPs benefit
+from supervised AI-assisted ticket triage; pricing/demand unvalidated.
