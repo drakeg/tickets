@@ -4,15 +4,18 @@ Separate from Djoser's account API. Bearer tokens are hashes in the database,
 issued in Django admin, and bound to the service user's ordinary RBAC grants.
 """
 import hashlib
+import json
 import re
 
 from django.conf import settings
+from django.db import transaction
+from django.views.decorators.csrf import csrf_exempt
 from django.core.cache import cache
 from django.http import JsonResponse
 from django.utils import timezone
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
-from .models import IntegrationCredential, Issue
+from .models import IntegrationCredential, IntegrationProposal, Issue
 
 
 TOKEN_PATTERN = re.compile(r"^sd1_[A-Za-z0-9_-]{43}$")
@@ -150,3 +153,87 @@ def ticket_detail(request, issue_id):
     if issue is None:
         return _reject("not_found", 404)
     return _json({"contract": "integration.v1", "ticket": _ticket(issue, detail=True)})
+
+
+def _proposal_data(proposal):
+    return {
+        "id": proposal.pk,
+        "external_ref": proposal.external_ref,
+        "ticket_id": proposal.issue_id,
+        "action": proposal.action,
+        "status": proposal.status,
+        "created_at": proposal.created_at.isoformat(),
+        "reviewed_at": proposal.reviewed_at.isoformat() if proposal.reviewed_at else None,
+    }
+
+
+@csrf_exempt
+@require_POST
+def propose_status(request):
+    """Untrusted agent suggestion only. Cannot mutate an Issue."""
+    credential, rejected = _authorize(request)
+    if rejected is not None:
+        return rejected
+    if not credential.can_propose or not credential.user.has_perm("issues.add_integrationproposal"):
+        return _reject("forbidden", 403)
+    if request.content_type != "application/json" or len(request.body) > 4096:
+        return _reject("invalid_payload", 400)
+    try:
+        payload = json.loads(request.body)
+    except (ValueError, UnicodeDecodeError):
+        return _reject("invalid_payload", 400)
+    if not isinstance(payload, dict) or set(payload) != {
+        "ticket_id", "external_ref", "action", "rationale"
+    }:
+        return _reject("invalid_payload", 400)
+    ticket_id = payload["ticket_id"]
+    external_ref = payload["external_ref"]
+    action = payload["action"]
+    rationale = payload["rationale"]
+    if (
+        type(ticket_id) is not int or not 1 <= ticket_id < 2**63
+        or not isinstance(external_ref, str)
+        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", external_ref)
+        or action not in ("close", "reopen")
+        or not isinstance(rationale, str) or not 1 <= len(rationale.strip()) <= 2000
+    ):
+        return _reject("invalid_payload", 400)
+    if not Issue.objects.filter(pk=ticket_id).exists():
+        return _reject("not_found", 404)
+
+    # The DB uniqueness constraint protects concurrent delivery/retries.
+    with transaction.atomic():
+        proposal, created = IntegrationProposal.objects.get_or_create(
+            credential=credential,
+            external_ref=external_ref,
+            defaults={
+                "issue_id": ticket_id,
+                "action": action,
+                "rationale": rationale,
+            },
+        )
+    if (
+        proposal.issue_id != ticket_id
+        or proposal.action != action
+        or proposal.rationale != rationale
+    ):
+        return _reject("idempotency_conflict", 409)
+    return _json(
+        {"contract": "integration.v1", "proposal": _proposal_data(proposal)},
+        status=201 if created else 200,
+    )
+
+
+@require_GET
+def proposal_detail(request, proposal_id):
+    credential, rejected = _authorize(request)
+    if rejected is not None:
+        return rejected
+    if not credential.can_propose or not credential.user.has_perm("issues.add_integrationproposal"):
+        return _reject("forbidden", 403)
+    proposal = IntegrationProposal.objects.filter(
+        pk=proposal_id, credential=credential
+    ).first()
+    if proposal is None:
+        return _reject("not_found", 404)
+    return _json({"contract": "integration.v1", "proposal": _proposal_data(proposal)})
