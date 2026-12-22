@@ -52,3 +52,11 @@ never modifies tickets, does not print secrets, does not follow redirects,
 and rejects plaintext HTTP unless explicitly allowed for trusted local tests.
 A successful probe is not evidence of the Paperclip plugin installation or
 customer-facing production readiness. Keep this separation in release notes.
+
+
+## Connector event semantics
+
+The integration event API publishes read-only IssueChange rows by ascending
+primary key. Do not imply that it publishes ticket creation or deletion
+notifications; consumers must perform initial and periodic full-list syncs.
+Never claim cross-installation ID uniqueness or tenant isolation.

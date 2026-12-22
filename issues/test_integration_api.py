@@ -52,7 +52,7 @@ class IntegrationApiTests(TestCase):
     def test_health_is_public_but_not_customer_data(self):
         response = self.get(reverse("integration_api:health"))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["capabilities"], ["tickets.read", "tickets.propose"])
+        self.assertEqual(response.json()["capabilities"], ["tickets.read", "tickets.propose", "tickets.events"])
         self.assertNotIn("First issue", response.content.decode())
 
     def test_auth_required_and_no_cookie_session_fallback(self):
