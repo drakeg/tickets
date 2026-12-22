@@ -65,7 +65,7 @@ provisional until refinement; no measured velocity or delivery dates are assumed
 | UI-001 | P2 | As a maintainer, remove remaining tracked OS artifacts | 1 | 5 carryover | Done (#214) | Merged deletion of tracked generated files |
 | UI-002 | P2 | As a user, use date inputs without obsolete runtime assets | 5 | 5 carryover | Needs discovery | Date parsing/browser audit |
 | OPS-001 | P2 | As an operator, follow tested backup/restore and production setup instructions | 5 | Unscheduled | Needs refinement | Deployment/storage choices |
-| API-001 | P1 | As an integration developer, use scoped authenticated ticket endpoints | 8 | PCL-B1 | Read-only token API in review; audited writeback remains unimplemented | Access, rate-limit, customer boundaries |
+| API-001 | P1 | As an integration developer, use scoped authenticated ticket endpoints | 8 | PCL-B1 | Read-only token API merged (#261); reviewed status proposals B2 in review; direct writeback not exposed | Access, rate-limit, customer boundaries |
 
 ## Definition of ready
 
@@ -127,10 +127,10 @@ installed-version compatibility. Do not treat the proposal as already deployed.
 | ID | Priority | User outcome | Points | State | Dependency |
 |---|---|---|---:|---|---|
 | PCL-001 | P1 | Confirm Paperclip's actual installed version, SDK/plugin extension contract, event model, license and secure connection architecture | 3 | Ready for discovery | #258; official SDK, existing install compatibility |
-| PCL-002 | P1 | Expose versioned, scoped, authenticated ticket list/detail and permitted write endpoints with RBAC, audit and rate limits | 8 | Read-only API B1 in review; writeback remains planned | PCL-001; API-001 policy and service boundaries |
+| PCL-002 | P1 | Expose versioned, scoped, authenticated ticket list/detail and permitted write endpoints with RBAC, audit and rate limits | 8 | Read-only API merged (#261); human-reviewed proposal B2 in review; broader writeback remains planned | PCL-001; API-001 policy and service boundaries |
 | PCL-003 | P1 | Package independent open-source Paperclip plugin with manifest, connection UI, secret handling, health checks, Docker and CI | 5 | Planned | PCL-001; independent repo and license checks |
 | PCL-004 | P1 | Import/link tickets to Paperclip tasks with stable external IDs, idempotency, agent routing and reconnect/replay safety | 5 | Planned | PCL-002 and PCL-003 |
-| PCL-005 | P1 | Return AI-generated draft solutions and audited status suggestions only through explicit human approval | 5 | Planned | PCL-004; permission-scoped writeback |
+| PCL-005 | P1 | Return AI-generated draft solutions and audited status suggestions only through explicit human approval | 5 | Server-side status proposal and approval B2 in review; full plugin workflow planned | PCL-004; permission-scoped writeback |
 | PCL-006 | P1 | Verify synthetic end-to-end integration, negative permissions, duplicate protection, install/upgrade/rollback runbook and release handoff | 5 | Planned | PCL-005; test environments, supported versions |
 
 **MVP exit gate:** tested connection to a compatible Paperclip instance;

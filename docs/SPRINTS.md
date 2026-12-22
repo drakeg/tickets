@@ -918,7 +918,7 @@ must not be claimed complete until separately executed and verified.
 **Commercial hypothesis:** independent SMB IT departments and MSPs benefit
 from supervised AI-assisted ticket triage; pricing/demand unvalidated.
 
-## Sprint PCL-B1 — Production-oriented ServDesk read-only integration API — In review
+## Sprint PCL-B1 — Production-oriented ServDesk read-only integration API — Complete (#261)
 
 Own only `drakeg/tickets`. Deliver the usable first half of PCL-002:
 a versioned ticket API that Paperclip can consume without modifying the
@@ -942,3 +942,23 @@ Document exact contract, limitations and future writeback approval gate.
 Next: prove the plugin connector against an isolated Paperclip instance,
 then add explicitly scoped **human-approved** writeback and events. No
 cross-company tenancy guarantee until a tenant model exists.
+
+
+## Sprint PCL-B2 — Supervised integration proposals — In review
+
+Build beyond the read-only integration API without giving agents authority to
+modify tickets. Add a migration for proposed close/reopen requests, optional
+`can_propose` on revocable credentials, and a separate
+`issues.add_integrationproposal` permission gate. Accept strictly bounded
+JSON suggestions with per-credential idempotency keys, leave Issues entirely
+unchanged until a person reviews the suggestion, and expose a credential-scoped
+status endpoint. Authorized staff reviewers use Django admin actions to approve
+and apply the existing audited status transition or to reject with no change.
+The reviewer identity and timestamp persist; replay of a decided proposal is
+non-writing. Reject malformed data, duplicate key conflicts, inactive/no-role
+accounts and unauthorized approvers. Never accept AI reasoning as instructions.
+
+Acceptance: full Django and synthetic permission tests, migration drift,
+Docker smoke, CodeQL, repository standards and dependency security checks
+pass. No production data reset, Paperclip deployment or automatic writeback.
+The independent plugin and real end-to-end Paperclip tests remain open.

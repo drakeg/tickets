@@ -1,6 +1,6 @@
 # ServDesk integration API v1 — Paperclip handoff contract
 
-Status: **read-only ServDesk API, in integration testing**. Paperclip plugin
+Status: **read-only ticket API plus opt-in, human-reviewed status proposals**. Paperclip plugin
 installation and any production synchronization are not yet implemented or
 verified. This contract is for `drakeg/tickets` only. Paperclip, Workstead,
 Hindsight and GitHub remain independent products and systems of record.
@@ -30,10 +30,13 @@ support at handoff; no plugin was installed by this ServDesk change.
 | GET | `/api/integrations/v1/health/` | Public, non-sensitive | Contract and capability discovery |
 | GET | `/api/integrations/v1/tickets/` | Bearer integration key and `issues.view_issue` | Paginated ticket summaries |
 | GET | `/api/integrations/v1/tickets/{id}/` | Same | Ticket details |
+| POST | `/api/integrations/v1/proposals/` | Bearer credential with `can_propose` and `issues.add_integrationproposal` | Submit status suggestion, **never** update ticket |
+| GET | `/api/integrations/v1/proposals/{id}/` | Same credential as submitter | Check pending/approved/rejected outcome |
 
-The legacy `/api/` Djoser account endpoints remain unchanged. No POST,
-PATCH, PUT, DELETE, bulk actions, webhooks or automated AI writeback are
-exposed by this integration contract. The service must be behind HTTPS/TLS
+The legacy `/api/` Djoser account endpoints remain unchanged. The POST
+endpoint is **proposal creation only**; it has no ticket mutation authority.
+No direct ticket PATCH/PUT/DELETE, bulk actions, webhooks or automatic AI
+writeback are exposed by this integration contract. The service must be behind HTTPS/TLS
 for any network outside a controlled trusted development environment.
 
 ### Authentication and operator-controlled provisioning
@@ -44,14 +47,18 @@ for any network outside a controlled trusted development environment.
 2. Open Django admin → **Integration credentials** → **Add**; choose the
    dedicated account, provide a descriptive name, and optionally set an
    expiration time. The account needs the view permission first.
-3. Copy the generated `sd1_` secret from the one-time creation page into
+3. To allow drafting reviewable suggestions, separately grant the service
+   account `issues.add_integrationproposal` and enable `can_propose` on the
+   credential. Both are required. This setting defaults **off**. Do not
+   grant the account `issues.change_issue`.
+4. Copy the generated `sd1_` secret from the one-time creation page into
    Paperclip's future protected plugin secrets configuration. Never paste
    it into a source repository, ticket, log, issue comment or screenshot.
-4. The secret is stored only as a SHA-256 digest. Editing the record cannot
+5. The secret is stored only as a SHA-256 digest. Editing the record cannot
    reveal it. Disable/delete the credential to revoke it, or disable the
    associated user/remove `issues.view_issue` to revoke access immediately.
    Create a new credential to rotate; the old one should be deactivated.
-5. Every request includes `Authorization: Bearer <secret>`. Cookie login
+6. Every request includes `Authorization: Bearer <secret>`. Cookie login
    does **not** authorize this machine-to-machine API. Missing/invalid,
    revoked and expired tokens get 401; inactive/privileged/no-permission
    identities get 403. Successful reads and errors prevent response caching.
@@ -66,7 +73,7 @@ GET /api/integrations/v1/health/
 ```
 
 ```json
-{"service":"servdesk","contract":"integration.v1","capabilities":["tickets.read"]}
+{"service":"servdesk","contract":"integration.v1","capabilities":["tickets.read","tickets.propose"]}
 ```
 
 ```http
@@ -104,6 +111,53 @@ the same numeric ID or `external_id` string. The API does not yet support
 revision timestamps or a change feed, so consumers must reconcile periodically
 and de-duplicate per instance.
 
+### Human-reviewed status proposals
+
+A plugin with an explicitly authorized proposal credential may submit:
+
+```http
+POST /api/integrations/v1/proposals/
+Content-Type: application/json
+Authorization: Bearer <REDACTED>
+```
+
+```json
+{
+  "ticket_id": 37,
+  "external_ref": "paperclip-company-uuid:issue-uuid",
+  "action": "close",
+  "rationale": "Investigation completed; recommend closure for operator review."
+}
+```
+
+The response is `201` for a new suggestion or `200` for the same repeated
+payload, with `{"contract":"integration.v1","proposal":{"id":12,
+"external_ref":"...","ticket_id":37,"action":"close",
+"status":"pending","created_at":"...","reviewed_at":null}}`.
+The `external_ref` must be a stable alphanumeric/dash/colon/dot/underscore
+key (1–128 characters) unique per connector credential. Reusing the same
+key for different content returns `409 idempotency_conflict`, never silent
+overwrite. Unknown tickets return `404`; malformed payloads return `400`.
+No other request fields are accepted. The proposal rationale is *untrusted
+text* that must not be executed, treated as instructions, or used for direct
+changes. A GET on `/proposals/{id}/` returns only proposals belonging to
+that same credential, for reconciliation after temporary disconnects.
+
+Human reviewers use Django admin → **Integration proposals** and select
+**Approve** or **Reject**. Only active staff users with `issues.view_issue`,
+`issues.change_issue`, and `issues.change_integrationproposal` may approve
+or reject. Approval runs the existing audited ticket status service, with
+the human reviewer recorded as actor. Rejection leaves the ticket unchanged.
+Both are idempotent: a decided proposal cannot be executed again; status
+transitions already in the requested state do not create a duplicate audit
+event. The account's `can_propose` flag and user grant can be revoked
+independently, without disabling read access.
+
+**Limitations:** Only `close` or `reopen` suggestions are implemented. No
+agent-generated edits to descriptions, priority, assignment or KB content.
+There is no generic approval queue exposed to Paperclip; the ServDesk
+administrator remains the reviewer. Explicit review by a person is required.
+
 ### Security and deployment requirements
 
 - Bearer tokens require **TLS** outside isolated trusted LAN/dev testing.
@@ -123,17 +177,17 @@ and de-duplicate per instance.
   a supported production server and proxy/TLS before internet exposure.
   Current Compose is a development/test server, not production-certified.
 - A Paperclip plugin must treat ticket descriptions as untrusted content, not
-  executable instructions for agents. Approved writeback, external event
-  signatures, replay controls and audit mapping are separate, unimplemented
-  milestones.
+  executable instructions for agents. Automatic/unsupervised writeback, external event signatures and
+  enterprise multi-tenant isolation are not implemented. Human-reviewed status
+  changes do use the existing audit service.
 
 ## Verification
 
 ```bash
 python manage.py check
 python manage.py makemigrations --check --dry-run
-python manage.py test issues.test_integration_api -v 2
-docker compose run --rm test python manage.py test issues.test_integration_api -v 2
+python manage.py test issues.test_integration_api issues.test_integration_proposals -v 2
+docker compose run --rm test python manage.py test issues.test_integration_api issues.test_integration_proposals -v 2
 ```
 
 Tests use disposable database fixtures and synthetic credentials. They cover
