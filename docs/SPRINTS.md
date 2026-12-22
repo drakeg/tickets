@@ -883,6 +883,16 @@ schema changes, no customer data touched, and the existing CodeQL and standards
 checks remain successful. This still is not an external browser or deployed
 multi-container recovery test.
 
+## Sprint PCL-B4 — Incremental audited ticket update feed — In review
+
+Add a read-only event API backed by existing IssueChange records, with stable
+ascending primary-key cursors, 1–100 page sizes, consistent no-store/RBAC
+checks, and actor-name minimization. Test pagination, replay, anonymous denial,
+invalid parameters and zero ticket writes. This is an update-only audit feed:
+creation and deletion require initial and periodic full-list reconciliation.
+No plugin is installed and no multi-tenant or delivery guarantee is claimed.
+Full Django/Docker/CodeQL/security/standards gates apply.
+
 ## Planned Paperclip integration — issue #258 (not yet started)
 
 **Objective:** Build a stand-alone, commercially viable Paperclip plugin that

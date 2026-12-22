@@ -30,6 +30,7 @@ support at handoff; no plugin was installed by this ServDesk change.
 | GET | `/api/integrations/v1/health/` | Public, non-sensitive | Contract and capability discovery |
 | GET | `/api/integrations/v1/tickets/` | Bearer integration key and `issues.view_issue` | Paginated ticket summaries |
 | GET | `/api/integrations/v1/tickets/{id}/` | Same | Ticket details |
+| GET | `/api/integrations/v1/events/` | Same | Audited ticket change cursor |
 | POST | `/api/integrations/v1/proposals/` | Bearer credential with `can_propose` and `issues.add_integrationproposal` | Submit status suggestion, **never** update ticket |
 | GET | `/api/integrations/v1/proposals/{id}/` | Same credential as submitter | Check pending/approved/rejected outcome |
 
@@ -180,6 +181,8 @@ administrator remains the reviewer. Explicit review by a person is required.
   executable instructions for agents. Automatic/unsupervised writeback, external event signatures and
   enterprise multi-tenant isolation are not implemented. Human-reviewed status
   changes do use the existing audit service.
+
+The incremental audit feed is documented in [INTEGRATION_EVENTS.md](INTEGRATION_EVENTS.md); it does not yet cover creation or deletion.
 
 ## Verification
 

@@ -15,7 +15,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import IntegrationCredential, IntegrationProposal, Issue
+from .models import IntegrationCredential, IntegrationProposal, Issue, IssueChange
 
 
 TOKEN_PATTERN = re.compile(r"^sd1_[A-Za-z0-9_-]{43}$")
@@ -101,7 +101,7 @@ def health(request):
     return _json({
         "service": "servdesk",
         "contract": "integration.v1",
-        "capabilities": ["tickets.read", "tickets.propose"],
+        "capabilities": ["tickets.read", "tickets.propose", "tickets.events"],
     })
 
 
@@ -237,3 +237,47 @@ def proposal_detail(request, proposal_id):
     if proposal is None:
         return _reject("not_found", 404)
     return _json({"contract": "integration.v1", "proposal": _proposal_data(proposal)})
+
+
+@require_GET
+def ticket_events(request):
+    """Monotonic, read-only cursor over audited ticket changes.
+
+    Creation/deletion events are not available yet; consumers must initially
+    enumerate tickets and periodically reconcile the full list.
+    """
+    _, rejected = _authorize(request)
+    if rejected is not None:
+        return rejected
+    try:
+        limit = int(request.GET.get("limit", "50"))
+        if not 1 <= limit <= MAX_PAGE_SIZE:
+            raise ValueError
+        cursor = request.GET.get("after_id", "0")
+        if not cursor.isascii() or not cursor.isdecimal() or not 1 <= len(cursor) <= 18:
+            raise ValueError
+        after_id = int(cursor)
+    except (ValueError, TypeError):
+        return _reject("invalid_pagination", 400)
+
+    changes = list(
+        IssueChange.objects.filter(pk__gt=after_id)
+        .order_by("pk")[:limit + 1]
+    )
+    has_more = len(changes) > limit
+    page = changes[:limit]
+    events = [{
+        "event_id": change.pk,
+        "type": "ticket.updated",
+        "ticket_id": change.issue_id,
+        "occurred_at": change.created_at.isoformat(),
+        "before": change.before,
+        "after": change.after,
+    } for change in page]
+    last = page[-1].pk if page else after_id
+    return _json({
+        "contract": "integration.v1",
+        "events": events,
+        "next_cursor": str(last),
+        "has_more": has_more,
+    })
