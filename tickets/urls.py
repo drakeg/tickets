@@ -18,6 +18,7 @@ from django.urls import include, path, re_path
 from dashboard.search import search as workspace_search
 
 urlpatterns = [
+    path('api/integrations/v1/', include('issues.integration_urls')),
     re_path(r'^api/', include('djoser.urls')),
     path('search/', include(([path('', workspace_search, name='search')], 'watson'), namespace='watson')),
     path('inventory/', include('inventory.urls')),
