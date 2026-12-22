@@ -917,3 +917,28 @@ install/upgrade/rollback; actual Paperclip installation and a customer pilot
 must not be claimed complete until separately executed and verified.
 **Commercial hypothesis:** independent SMB IT departments and MSPs benefit
 from supervised AI-assisted ticket triage; pricing/demand unvalidated.
+
+## Sprint PCL-B1 — Production-oriented ServDesk read-only integration API — In review
+
+Own only `drakeg/tickets`. Deliver the usable first half of PCL-002:
+a versioned ticket API that Paperclip can consume without modifying the
+Paperclip repository or exposing Django admin credentials. Expose
+`/api/integrations/v1/health/`, ticket list and ticket detail. Issue
+cryptographically random one-time machine credentials from the authenticated
+Django admin; only salted? no — **SHA-256 digest** persisted, never plaintext.
+The credential is revocable, optional-expiring, and tied to an active,
+non-superuser service account with `issues.view_issue` permission. The API
+must reject sessions, unauthorized users, invalid pagination/filtering,
+disabled keys and attempts to mutate tickets. List response excludes
+description/requestor, detail includes them. Stable descending keyset
+pagination, throttling and no-store headers are required.
+
+Acceptance: synthetic tests for issuance, valid/invalid/expired/revoked keys,
+permission removal, deactivated accounts, safe bounded pagination, 405 on
+mutating methods, request limits and response schemas. Additive migration,
+no customer data migration, no integration with Paperclip installation;
+CI/full functional tests, Docker, CodeQL, security and standards checks pass.
+Document exact contract, limitations and future writeback approval gate.
+Next: prove the plugin connector against an isolated Paperclip instance,
+then add explicitly scoped **human-approved** writeback and events. No
+cross-company tenancy guarantee until a tenant model exists.
