@@ -925,7 +925,7 @@ a versioned ticket API that Paperclip can consume without modifying the
 Paperclip repository or exposing Django admin credentials. Expose
 `/api/integrations/v1/health/`, ticket list and ticket detail. Issue
 cryptographically random one-time machine credentials from the authenticated
-Django admin; only salted? no — **SHA-256 digest** persisted, never plaintext.
+Django admin; only a **SHA-256 digest** is persisted, never plaintext.
 The credential is revocable, optional-expiring, and tied to an active,
 non-superuser service account with `issues.view_issue` permission. The API
 must reject sessions, unauthorized users, invalid pagination/filtering,
