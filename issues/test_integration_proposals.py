@@ -149,3 +149,21 @@ class IntegrationProposalTests(TestCase):
         self.ticket.refresh_from_db()
         self.assertTrue(self.ticket.issue_open)
         self.assertFalse(IssueChange.objects.exists())
+
+    def test_admin_bulk_review_action_requires_human_session(self):
+        proposal_id = self.post().json()["proposal"]["id"]
+        reviewer = get_user_model().objects.create_superuser(
+            username="staff-reviewer", email="", password="test-admin-password"
+        )
+        url = reverse("admin:issues_integrationproposal_changelist")
+        self.client.force_login(reviewer)
+        response = self.client.post(url, {
+            "action": "approve_selected",
+            "_selected_action": [str(proposal_id)],
+            "index": "0",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.ticket.refresh_from_db()
+        self.assertFalse(self.ticket.issue_open)
+        self.assertEqual(IntegrationProposal.objects.get(pk=proposal_id).reviewed_by, reviewer)
+        self.assertEqual(IssueChange.objects.count(), 1)
