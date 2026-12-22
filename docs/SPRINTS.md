@@ -944,7 +944,7 @@ then add explicitly scoped **human-approved** writeback and events. No
 cross-company tenancy guarantee until a tenant model exists.
 
 
-## Sprint PCL-B2 — Supervised integration proposals — In review
+## Sprint PCL-B2 — Supervised integration proposals — Complete (#262)
 
 Build beyond the read-only integration API without giving agents authority to
 modify tickets. Add a migration for proposed close/reopen requests, optional
@@ -962,3 +962,19 @@ Acceptance: full Django and synthetic permission tests, migration drift,
 Docker smoke, CodeQL, repository standards and dependency security checks
 pass. No production data reset, Paperclip deployment or automatic writeback.
 The independent plugin and real end-to-end Paperclip tests remain open.
+
+## Sprint PCL-B3 — Real HTTP integration handoff smoke — In review
+
+Add a dependency-free, read-only network probe for the running ServDesk
+integration contract. Reject cleartext transport by default, reject redirects
+to keep credentials on the configured host, and verify health, anonymous 401,
+authenticated list and authorized detail with a stable external ID. Return a
+minimal sanitized summary and never print the bearer token or customer data.
+Use actual Django LiveServerTestCase HTTP requests against synthetic fixtures,
+with negative revoked/invalid token and HTTP-opt-in tests; run in Python 3.12
+CI **and Python 3.15 Docker Compose**. Keep connection to the actual Paperclip
+instance and plugin installation deferred to that project's chat.
+
+Acceptance: full Django/Compose tests and real HTTP smoke, CodeQL, Snyk,
+standards and migration checks pass. No schema or customer data changes, no
+paid dependencies or external network services.

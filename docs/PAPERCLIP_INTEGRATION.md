@@ -206,3 +206,39 @@ and show a supervised queue before implementing draft/approval/writeback.
 Provide idempotent retries, queue backpressure, full audit trails, explicit
 permissioned write API scopes, and rollback. Do not enable a live connector
 against customer records until these safeguards and real workflows pass.
+
+## Operator connection probe — safe runtime handoff
+
+Use the standalone probe to verify a **running** ServDesk integration before
+attempting to connect a Paperclip plugin. The probe makes **only GET requests**:
+public health, an intentionally anonymous ticket-list request (expects 401),
+an authorized ticket list (one record maximum) and, when available, an
+authorized detail fetch. It does not create proposals, tickets, approvals or
+updates. It prints sanitized JSON with no secret values or customer ticket
+content. Configure the bearer secret in a temporary environment variable
+for the command; never paste it into a committed script or shell history.
+
+```bash
+# Using an already available secret in the calling environment:
+python scripts/servdesk_integration_probe.py \
+  --base-url https://servdesk.example.com/
+
+# Trusted local-only HTTP must be explicitly enabled:
+python scripts/servdesk_integration_probe.py \
+  --base-url http://localhost:8000/ --allow-http
+```
+
+The optional `--token-env` selects the process environment variable
+(default `SERVICEDESK_INTEGRATION_TOKEN`). `--timeout` accepts 1–30 seconds.
+HTTP redirects are **not followed**, avoiding bearer credential leakage to a
+different host. Unencrypted HTTP without `--allow-http`, invalid credentials,
+unexpected schema, bad TLS and unauthorized reads cause nonzero exit codes.
+The operator may set the secret in Paperclip's protected plugin settings later;
+the CLI variable is only a local test input, not a product bootstrap mechanism.
+The probe requires Python 3.12+ and the standard library, not paid services.
+
+An empty ticket list is a successful connection with
+`"ticket_sample_available": false`; this does not establish ticket-detail
+behavior until a synthetic ticket exists. The real-network test suite creates
+a temporary Django LiveServer and synthetic ticket/key to prove both
+anonymous rejection and authenticated read in CI and the Docker test image.

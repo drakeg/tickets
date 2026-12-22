@@ -92,3 +92,6 @@ jobs:
 
       - name: Rehearse synthetic snapshot and authenticated recovery in Docker
         run: docker compose run --rm test python -m unittest discover -s tests -p 'test_django_restore_smoke.py' -v
+
+      - name: Verify real HTTP integration contract in Docker
+        run: docker compose run --rm test python manage.py test issues.test_integration_probe -v 2
