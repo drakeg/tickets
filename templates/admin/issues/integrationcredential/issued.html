@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Integration credential created</h1>
+<p>Copy this credential now. It will never be shown again. Store it in your
+Paperclip plugin's protected secret settings; do not place it in Git or logs.</p>
+<p><code style="overflow-wrap:anywhere">{{ secret }}</code></p>
+<p>Identity: {{ credential.name }} ({{ credential.user.get_username }})</p>
+<p><a href="{% url 'admin:issues_integrationcredential_changelist' %}">Return to integration credentials</a></p>
+{% endblock %}
