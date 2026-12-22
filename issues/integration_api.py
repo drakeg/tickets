@@ -101,7 +101,7 @@ def health(request):
     return _json({
         "service": "servdesk",
         "contract": "integration.v1",
-        "capabilities": ["tickets.read"],
+        "capabilities": ["tickets.read", "tickets.propose"],
     })
 
 
