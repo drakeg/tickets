@@ -7,7 +7,8 @@ import secrets
 from django.db import transaction
 from django.core.exceptions import PermissionDenied
 
-from .models import Issue, IssueChange, Priority, IntegrationCredential
+from .models import Issue, IssueChange, Priority, IntegrationCredential, IntegrationProposal
+from .integration_review import review_integration_proposal
 from .services import bulk_update_ticket_status, triage_snapshot
 
 
@@ -60,7 +61,7 @@ admin.site.register(Priority)
 class IntegrationCredentialForm(forms.ModelForm):
     class Meta:
         model = IntegrationCredential
-        fields = ("name", "user", "is_active", "expires_at")
+        fields = ("name", "user", "is_active", "can_propose", "expires_at")
 
     def clean_user(self):
         user = self.cleaned_data["user"]
@@ -70,13 +71,20 @@ class IntegrationCredentialForm(forms.ModelForm):
             )
         return user
 
+    def clean(self):
+        data = super().clean()
+        user = data.get("user")
+        if user and data.get("can_propose") and not user.has_perm("issues.add_integrationproposal"):
+            self.add_error("can_propose", "The account must have issues.add_integrationproposal.")
+        return data
+
 
 @admin.register(IntegrationCredential)
 class IntegrationCredentialAdmin(admin.ModelAdmin):
     """Issue a random key once and store only its digest; revoke by deactivation."""
 
     form = IntegrationCredentialForm
-    list_display = ("name", "user", "is_active", "expires_at", "created_at")
+    list_display = ("name", "user", "is_active", "can_propose", "expires_at", "created_at")
     list_filter = ("is_active",)
     search_fields = ("name", "user__username")
     readonly_fields = ("created_at",)
@@ -103,3 +111,48 @@ class IntegrationCredentialAdmin(admin.ModelAdmin):
         response["Cache-Control"] = "no-store"
         response["Referrer-Policy"] = "no-referrer"
         return response
+
+
+@admin.register(IntegrationProposal)
+class IntegrationProposalAdmin(admin.ModelAdmin):
+    """Review untrusted proposals; regular form changes cannot enact status."""
+
+    list_display = ("id", "issue", "external_ref", "action", "status", "created_at", "reviewed_by")
+    list_filter = ("status", "action")
+    search_fields = ("external_ref", "issue__summary")
+    readonly_fields = (
+        "issue", "credential", "external_ref", "action", "rationale",
+        "status", "created_at", "reviewed_at", "reviewed_by",
+    )
+    actions = ("approve_selected", "reject_selected")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        raise PermissionDenied("Review proposals using the approval actions.")
+
+    def _decide(self, request, queryset, approve):
+        if not request.user.has_perms((
+            "issues.view_issue", "issues.change_issue",
+            "issues.change_integrationproposal",
+        )):
+            raise PermissionDenied
+        reviewed = 0
+        for pk in queryset.order_by("pk").values_list("pk", flat=True):
+            if review_integration_proposal(pk, request.user, approve=approve):
+                reviewed += 1
+        self.message_user(
+            request, f"{reviewed} proposal(s) reviewed; previously decided items skipped."
+        )
+
+    @admin.action(description="Approve proposals and apply audited ticket status", permissions=["change"])
+    def approve_selected(self, request, queryset):
+        self._decide(request, queryset, True)
+
+    @admin.action(description="Reject proposals (no ticket changes)", permissions=["change"])
+    def reject_selected(self, request, queryset):
+        self._decide(request, queryset, False)
