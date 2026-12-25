@@ -79,3 +79,16 @@ status transition. A change makes the draft terminal `stale`; never approve
 pre-migration drafts lacking a valid snapshot. Retried idempotency keys must
 not update the snapshot. The connector must fetch fresh details and submit a
 new proposal with a new external reference if it still recommends action.
+
+
+## Human agent proposal review UI
+
+Staff reviewers handle proposals in `/issues/reviews/` using normal Django
+sessions and CSRF-protected POST. Require an active staff user with
+`issues.view_issue`, `issues.change_issue`, and
+`issues.change_integrationproposal`. Never accept integration Bearer
+tokens as reviewer authority or implement a direct agent approval API.
+Reuse `review_integration_proposal` so audited status and staleness checks
+remain atomic. Keep the review queue useful on small screens and pagination
+bounded. Changes must include regression tests for CSRF, no-role access,
+stale state and repeat POST requests.
