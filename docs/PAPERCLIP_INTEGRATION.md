@@ -273,3 +273,23 @@ external writes are not represented in the event feed. Filtering creation
 discovery by `status=open` can miss tickets created and closed between polls;
 use `status=all` for reliable discovery. Ticket creation is not a direct
 notification; polling latency applies.
+
+
+### Proposal state freshness and replay protection
+
+Each new `POST /api/integrations/v1/proposals/` records the ticket's current
+open/closed state **and** latest ticket-audit event ID within a transaction.
+A human approval rechecks both against the latest committed ticket under a
+database lock. If the ticket's state or audit version changed since the
+proposal was created, the suggestion becomes terminal `"stale"`, and **no
+ticket update occurs**. This includes a close/reopen sequence that returns
+to the original status. The reviewer and review time are retained for
+accountability. A stale suggestion cannot be reapproved; the Paperclip
+agent should fetch current ticket detail and submit a **new external_ref**
+after reconsidering the new context.
+
+Preexisting pending proposals from before this schema change have no
+trustworthy snapshot. Approval invalidates them as `stale` rather than
+assuming the ticket is unchanged. They may still be rejected without
+modifying the ticket. Duplicate submissions with the same idempotency
+key preserve the original snapshot and never refresh their authority.

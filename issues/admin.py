@@ -122,6 +122,7 @@ class IntegrationProposalAdmin(admin.ModelAdmin):
     search_fields = ("external_ref", "issue__summary")
     readonly_fields = (
         "issue", "credential", "external_ref", "action", "rationale",
+        "expected_issue_open", "expected_change_id",
         "status", "created_at", "reviewed_at", "reviewed_by",
     )
     actions = ("approve_selected", "reject_selected")
@@ -146,7 +147,7 @@ class IntegrationProposalAdmin(admin.ModelAdmin):
             if review_integration_proposal(pk, request.user, approve=approve):
                 reviewed += 1
         self.message_user(
-            request, f"{reviewed} proposal(s) reviewed; previously decided items skipped."
+            request, f"{reviewed} proposal(s) reviewed; other items were already decided or became stale. Refresh the queue."
         )
 
     @admin.action(description="Approve proposals and apply audited ticket status", permissions=["change"])

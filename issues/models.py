@@ -63,13 +63,15 @@ class IntegrationProposal(models.Model):
     """Untrusted external status suggestion; only a human admin can execute it."""
 
     ACTIONS = (("close", "Close"), ("reopen", "Reopen"))
-    STATUSES = (("pending", "Pending"), ("approved", "Approved"), ("rejected", "Rejected"))
+    STATUSES = (("pending", "Pending"), ("approved", "Approved"), ("rejected", "Rejected"), ("stale", "Stale"))
 
     issue = models.ForeignKey(Issue, on_delete=models.PROTECT, related_name="integration_proposals")
     credential = models.ForeignKey(IntegrationCredential, on_delete=models.PROTECT)
     external_ref = models.CharField(max_length=128)
     action = models.CharField(max_length=8, choices=ACTIONS)
     rationale = models.TextField(max_length=2000)
+    expected_issue_open = models.BooleanField(null=True, blank=True)
+    expected_change_id = models.PositiveBigIntegerField(null=True, blank=True)
     status = models.CharField(max_length=12, choices=STATUSES, default="pending")
     created_at = models.DateTimeField(auto_now_add=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)

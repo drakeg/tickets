@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .integration_review import review_integration_proposal
+from .services import bulk_update_ticket_status
 from .models import IntegrationCredential, IntegrationProposal, Issue, IssueChange, Priority
 
 
@@ -167,3 +168,78 @@ class IntegrationProposalTests(TestCase):
         self.assertFalse(self.ticket.issue_open)
         self.assertEqual(IntegrationProposal.objects.get(pk=proposal_id).reviewed_by, reviewer)
         self.assertEqual(IssueChange.objects.count(), 1)
+
+    def test_state_change_after_proposal_marks_it_stale(self):
+        proposal_id = self.post().json()["proposal"]["id"]
+        reviewer = get_user_model().objects.create_superuser(
+            username="state-editor", email="", password="testing-only"
+        )
+        bulk_update_ticket_status(
+            Issue.objects.filter(pk=self.ticket.pk), False, reviewer
+        )
+        self.assertFalse(review_integration_proposal(proposal_id, reviewer, approve=True))
+        proposal = IntegrationProposal.objects.get(pk=proposal_id)
+        self.assertEqual(proposal.status, "stale")
+        self.assertEqual(proposal.reviewed_by, reviewer)
+        self.assertIsNotNone(proposal.reviewed_at)
+        self.ticket.refresh_from_db()
+        self.assertFalse(self.ticket.issue_open)
+        self.assertEqual(IssueChange.objects.count(), 1)
+        self.assertFalse(review_integration_proposal(proposal_id, reviewer, approve=True))
+        self.assertEqual(IssueChange.objects.count(), 1)
+        result = self.api.get(
+            reverse("integration_api:proposal", args=[proposal_id]),
+            HTTP_AUTHORIZATION="Bearer " + self.token,
+        )
+        self.assertEqual(result.json()["proposal"]["status"], "stale")
+
+    def test_even_reverted_ticket_state_invalidates_old_proposal(self):
+        proposal_id = self.post().json()["proposal"]["id"]
+        reviewer = get_user_model().objects.create_superuser(
+            username="reverting-editor", email="", password="testing-only"
+        )
+        bulk_update_ticket_status(
+            Issue.objects.filter(pk=self.ticket.pk), False, reviewer
+        )
+        bulk_update_ticket_status(
+            Issue.objects.filter(pk=self.ticket.pk), True, reviewer
+        )
+        self.ticket.refresh_from_db()
+        self.assertTrue(self.ticket.issue_open)
+        self.assertFalse(review_integration_proposal(proposal_id, reviewer, approve=True))
+        self.assertEqual(IntegrationProposal.objects.get(pk=proposal_id).status, "stale")
+        self.assertEqual(IssueChange.objects.count(), 2)
+
+    def test_legacy_pending_proposal_without_snapshot_cannot_be_approved(self):
+        legacy = IntegrationProposal.objects.create(
+            issue=self.ticket,
+            credential=self.credential,
+            external_ref="legacy-import:1",
+            action="close",
+            rationale="Saved before precondition migration",
+        )
+        reviewer = get_user_model().objects.create_superuser(
+            username="legacy-reviewer", email="", password="testing-only"
+        )
+        self.assertFalse(review_integration_proposal(legacy.pk, reviewer, approve=True))
+        self.assertEqual(IntegrationProposal.objects.get(pk=legacy.pk).status, "stale")
+        self.ticket.refresh_from_db()
+        self.assertTrue(self.ticket.issue_open)
+        self.assertFalse(IssueChange.objects.exists())
+
+    def test_proposal_captures_precondition_and_retries_cannot_reset_it(self):
+        self.assertEqual(self.post().status_code, 201)
+        proposal = IntegrationProposal.objects.get()
+        self.assertIs(proposal.expected_issue_open, True)
+        self.assertIsNone(proposal.expected_change_id)
+        reviewer = get_user_model().objects.create_superuser(
+            username="retry-editor", email="", password="testing-only"
+        )
+        bulk_update_ticket_status(
+            Issue.objects.filter(pk=self.ticket.pk), False, reviewer
+        )
+        self.assertEqual(self.post().status_code, 200)
+        proposal.refresh_from_db()
+        self.assertTrue(proposal.expected_issue_open)
+        self.assertIsNone(proposal.expected_change_id)
+        self.assertFalse(review_integration_proposal(proposal.pk, reviewer, approve=True))
