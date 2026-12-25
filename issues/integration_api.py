@@ -114,30 +114,51 @@ def list_tickets(request):
         limit = int(request.GET.get("limit", "50"))
         if not 1 <= limit <= MAX_PAGE_SIZE:
             raise ValueError
-        cursor = request.GET.get("before_id")
-        if cursor is not None:
-            if not cursor.isascii() or not cursor.isdecimal() or not 1 <= len(cursor) <= 18:
+        before_cursor = request.GET.get("before_id")
+        after_cursor = request.GET.get("after_id")
+        if before_cursor is not None and after_cursor is not None:
+            raise ValueError
+        for cursor in (before_cursor, after_cursor):
+            if cursor is not None and (
+                not cursor.isascii()
+                or not cursor.isdecimal()
+                or not 1 <= len(cursor) <= 18
+                or int(cursor) >= 2**63
+            ):
                 raise ValueError
-            before_id = int(cursor)
-        else:
-            before_id = None
+        before_id = int(before_cursor) if before_cursor is not None else None
+        after_id = int(after_cursor) if after_cursor is not None else None
     except (ValueError, TypeError):
         return _reject("invalid_pagination", 400)
     status = request.GET.get("status", "all")
     if status not in ("all", "open", "closed"):
         return _reject("invalid_status", 400)
-    queryset = Issue.objects.select_related("priority", "assigned").order_by("-pk")
+    ascending = after_id is not None
+    queryset = Issue.objects.select_related("priority", "assigned").order_by(
+        "pk" if ascending else "-pk"
+    )
     if status != "all":
         queryset = queryset.filter(issue_open=(status == "open"))
     if before_id is not None:
         queryset = queryset.filter(pk__lt=before_id)
+    if after_id is not None:
+        queryset = queryset.filter(pk__gt=after_id)
     records = list(queryset[:limit + 1])
     has_more = len(records) > limit
     page = records[:limit]
+    # Ascending discovery must persist its last seen ID even on the final
+    # page, so the next poll resumes strictly after the known high-water mark.
+    # Existing descending queue pagination deliberately keeps its old
+    # None-on-final-page contract.
+    if ascending:
+        next_cursor = str(page[-1].pk) if page else str(after_id)
+    else:
+        next_cursor = str(page[-1].pk) if has_more and page else None
     return _json({
         "contract": "integration.v1",
         "items": [_ticket(issue) for issue in page],
-        "next_cursor": str(page[-1].pk) if has_more and page else None,
+        "next_cursor": next_cursor,
+        "has_more": has_more,
     })
 
 
