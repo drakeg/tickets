@@ -245,3 +245,31 @@ An empty ticket list is a successful connection with
 behavior until a synthetic ticket exists. The real-network test suite creates
 a temporary Django LiveServer and synthetic ticket/key to prove both
 anonymous rejection and authenticated read in CI and the Docker test image.
+
+
+### Incremental discovery of newly created tickets
+
+In addition to the historical descending list with `before_id`, the ticket
+list now supports **ascending creation-ID discovery** using
+`GET /api/integrations/v1/tickets/?after_id=0&limit=50&status=all`.
+Supply `after_id` (exclusive) to return ticket IDs strictly greater than the
+last processed ID, sorted ascending; the response includes a persistent
+`next_cursor` containing the last returned ID, or the caller's previous
+cursor when empty, and a boolean `has_more`. Persist the returned cursor
+**after** successfully processing the page, including the final page; poll
+again with that cursor to find new tickets without scanning the entire queue.
+
+`after_id` and `before_id` cannot be supplied together (HTTP 400).
+The original descending queue contract remains intact, including its
+`next_cursor: null` at the end. Both modes include `has_more`.
+
+**Connector integration recipe:** use `after_id=0&status=all` to discover
+all current tickets and then poll new IDs; process the separate audited
+`/events/` feed for status/assignment/priority transitions. Use a stable
+instance-specific ticket key, persist both independent cursors, and
+deduplicate retries. The connector should periodically reconcile against
+the descending full ticket list because deleted tickets and non-audited
+external writes are not represented in the event feed. Filtering creation
+discovery by `status=open` can miss tickets created and closed between polls;
+use `status=all` for reliable discovery. Ticket creation is not a direct
+notification; polling latency applies.
