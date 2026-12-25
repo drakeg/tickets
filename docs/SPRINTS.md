@@ -883,7 +883,7 @@ schema changes, no customer data touched, and the existing CodeQL and standards
 checks remain successful. This still is not an external browser or deployed
 multi-container recovery test.
 
-## Sprint PCL-B4 — Incremental audited ticket update feed — In review
+## Sprint PCL-B4 — Incremental audited ticket update feed — Complete (#264)
 
 Add a read-only event API backed by existing IssueChange records, with stable
 ascending primary-key cursors, 1–100 page sizes, consistent no-store/RBAC
@@ -973,7 +973,7 @@ Docker smoke, CodeQL, repository standards and dependency security checks
 pass. No production data reset, Paperclip deployment or automatic writeback.
 The independent plugin and real end-to-end Paperclip tests remain open.
 
-## Sprint PCL-B3 — Real HTTP integration handoff smoke — In review
+## Sprint PCL-B3 — Real HTTP integration handoff smoke — Complete (#263)
 
 Add a dependency-free, read-only network probe for the running ServDesk
 integration contract. Reject cleartext transport by default, reject redirects
@@ -990,7 +990,7 @@ standards and migration checks pass. No schema or customer data changes, no
 paid dependencies or external network services.
 
 
-## Sprint PCL-B5 — Efficient new-ticket discovery — In review
+## Sprint PCL-B5 — Efficient new-ticket discovery — Complete (#265)
 
 **Goal:** remove costly complete-queue scans from the normal Paperclip
 synchronization loop without breaking existing `integration.v1` clients.
@@ -1008,3 +1008,24 @@ ticket discovery for creations, IssueChange for audited updates, plus
 periodic reconciliation for deletes/unaudited writes. Run Django and
 Python 3.15 Docker CI, migrations check, CodeQL, standards and Snyk.
 No migrations, customer data updates or Paperclip installation changes.
+
+
+## Sprint PCL-B6 — Reject stale AI ticket proposals — In review
+
+**Goal:** prevent a delayed AI suggestion from closing or reopening a
+ticket after another operator has changed its status, priority or assignment.
+Record the current ticket open/closed value and latest IssueChange ID
+transactionally when a proposal is submitted. A reviewer must revalidate both
+under the ticket row lock before using the existing audited status service.
+If either differs, mark the proposal `stale` with reviewer/timestamp,
+and perform **no ticket mutation**. Retried submissions must preserve the
+initial preconditions. Legacy pending proposals lacking snapshot data fail
+closed as stale rather than being approved blindly. Rejected proposals still
+leave tickets unchanged.
+
+Acceptance: Django and Docker tests for normal approval, source edits
+between proposal and review, changes reverted to the original status,
+idempotent replay, legacy safety, status via scoped GET, no extra IssueChange,
+and admin review. Migration must be additive, no data reset; CodeQL, Snyk,
+repository standards and migration drift checks pass. Paperclip native plugin
+and live customer rollout remain separately tracked.
