@@ -988,3 +988,23 @@ instance and plugin installation deferred to that project's chat.
 Acceptance: full Django/Compose tests and real HTTP smoke, CodeQL, Snyk,
 standards and migration checks pass. No schema or customer data changes, no
 paid dependencies or external network services.
+
+
+## Sprint PCL-B5 — Efficient new-ticket discovery — In review
+
+**Goal:** remove costly complete-queue scans from the normal Paperclip
+synchronization loop without breaking existing `integration.v1` clients.
+Extend the GET ticket-list API with an optional `after_id` creation-ID
+cursor for ascending, strictly newer records. Include `has_more`, preserve
+the existing descending `before_id` behavior and reject mixed cursors.
+Keep cursor progression stable across empty, final and newly added pages.
+Use the existing token RBAC/throttling and minimal read-only list projection.
+
+Acceptance: unit/integration tests for initial, paginated, empty and
+post-poll creation; legacy backward compatibility; invalid parameters,
+read authorization, revocation, minimal exposure, and no status changes.
+Update the Paperclip contract showing two complementary cursors:
+ticket discovery for creations, IssueChange for audited updates, plus
+periodic reconciliation for deletes/unaudited writes. Run Django and
+Python 3.15 Docker CI, migrations check, CodeQL, standards and Snyk.
+No migrations, customer data updates or Paperclip installation changes.

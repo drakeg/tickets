@@ -60,3 +60,12 @@ The integration event API publishes read-only IssueChange rows by ascending
 primary key. Do not imply that it publishes ticket creation or deletion
 notifications; consumers must perform initial and periodic full-list syncs.
 Never claim cross-installation ID uniqueness or tenant isolation.
+
+
+## Paperclip ticket discovery cursor
+
+The integration list API supports ascending `after_id` for new ticket IDs,
+separate from the descending `before_id` queue and ascending audit-event
+`after_id`. Consumers must persist **both independent cursors** by instance,
+use `status=all` for discovery and periodically reconcile missing/deleted
+tickets. Never conflate creation-ID and audit-event cursors.
