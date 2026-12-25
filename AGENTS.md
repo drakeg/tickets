@@ -69,3 +69,13 @@ separate from the descending `before_id` queue and ascending audit-event
 `after_id`. Consumers must persist **both independent cursors** by instance,
 use `status=all` for discovery and periodically reconcile missing/deleted
 tickets. Never conflate creation-ID and audit-event cursors.
+
+
+## Stale external proposals
+
+At proposal submission snapshot issue status and the most recent audit-event
+ID. On approval, compare both while holding the ticket row lock before any
+status transition. A change makes the draft terminal `stale`; never approve
+pre-migration drafts lacking a valid snapshot. Retried idempotency keys must
+not update the snapshot. The connector must fetch fresh details and submit a
+new proposal with a new external reference if it still recommends action.
