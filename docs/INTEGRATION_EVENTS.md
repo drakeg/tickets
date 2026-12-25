@@ -18,9 +18,12 @@ unchanged. Consumers should deduplicate by (ServDesk instance URL, event ID)
 and tolerate retries.
 
 **Important limitations:** Ticket creation does not currently emit an
-`IssueChange` row; deletions may cascade away with history. This is NOT a
-full CDC stream. A plugin must perform initial ticket enumeration and periodic
-full-list reconciliation in addition to incremental polling. IDs are unique
+`IssueChange` row. New ticket IDs can instead be polled efficiently through
+`GET /api/integrations/v1/tickets/?after_id=<last-seen-id>&status=all`, which
+returns ascending creation IDs and a persistent cursor. Deletions may cascade
+away with history. This is NOT a full CDC stream. A plugin must use both the
+new-ticket discovery cursor and the audited event cursor, plus periodic
+full-list reconciliation to detect removals and unaudited changes. IDs are unique
 only within one ServDesk installation. No tenant-scoped isolation is claimed.
 
 Only a valid integration Bearer credential bound to an active account with
