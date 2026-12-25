@@ -1,10 +1,12 @@
 from django.urls import path
 
-from . import views
+from . import views, integration_review_views
 
 app_name = 'issues'
 urlpatterns = [
     path('', views.index, name='index'),
+    path('reviews/', integration_review_views.review_queue, name='review_queue'),
+    path('reviews/<int:proposal_id>/decision/', integration_review_views.review_decision, name='review_decision'),
     path('issues/new/', views.issue_new, name='issue_new'),
     path('issues/my/', views.my_issues, name='my_issues'),
     path('issues/unassigned/', views.unassigned_issues, name='unassigned_issues'),
