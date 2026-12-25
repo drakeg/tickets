@@ -219,11 +219,17 @@ def propose_status(request):
         or not isinstance(rationale, str) or not 1 <= len(rationale.strip()) <= 2000
     ):
         return _reject("invalid_payload", 400)
-    if not Issue.objects.filter(pk=ticket_id).exists():
-        return _reject("not_found", 404)
-
+    # Capture the version while holding the issue row lock. A different
+    # writer cannot change ticket state between this capture and insertion.
     # The DB uniqueness constraint protects concurrent delivery/retries.
     with transaction.atomic():
+        ticket = Issue.objects.select_for_update().filter(pk=ticket_id).first()
+        if ticket is None:
+            return _reject("not_found", 404)
+        last_change_id = (
+            IssueChange.objects.filter(issue_id=ticket.pk)
+            .order_by("-pk").values_list("pk", flat=True).first()
+        )
         proposal, created = IntegrationProposal.objects.get_or_create(
             credential=credential,
             external_ref=external_ref,
@@ -231,6 +237,8 @@ def propose_status(request):
                 "issue_id": ticket_id,
                 "action": action,
                 "rationale": rationale,
+                "expected_issue_open": ticket.issue_open,
+                "expected_change_id": last_change_id,
             },
         )
     if (
