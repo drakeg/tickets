@@ -1,0 +1,76 @@
+{% extends "tickets/base.html" %}
+{% block title %}Agent reviews · ServDesk{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Agent reviews</h1>
+    <p class="text-muted">Review recommendations from connected agents before any ticket status changes.</p>
+  </div>
+  <span class="badge text-bg-secondary">{{ pending_count }} pending</span>
+</div>
+<form method="get" class="mb-3">
+  <label for="review-status">Show</label>
+  <select name="status" id="review-status">
+    <option value="pending"{% if filter_status == "pending" %} selected{% endif %}>Pending</option>
+    <option value="approved"{% if filter_status == "approved" %} selected{% endif %}>Approved</option>
+    <option value="rejected"{% if filter_status == "rejected" %} selected{% endif %}>Rejected</option>
+    <option value="stale"{% if filter_status == "stale" %} selected{% endif %}>Stale</option>
+    <option value="all"{% if filter_status == "all" %} selected{% endif %}>All</option>
+  </select>
+  <button class="btn btn-outline-primary" type="submit">Filter</button>
+</form>
+{% if messages %}
+<div role="status" aria-live="polite">
+  {% for message in messages %}<p class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</p>{% endfor %}
+</div>
+{% endif %}
+{% if proposals %}
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <caption>{{ page_obj.paginator.count }} agent proposal{{ page_obj.paginator.count|pluralize }}</caption>
+      <thead>
+        <tr><th scope="col">Ticket</th><th scope="col">Agent recommendation</th>
+            <th scope="col">Reason</th><th scope="col">Source</th>
+            <th scope="col">Created</th><th scope="col">Review</th></tr>
+      </thead>
+      <tbody>
+      {% for proposal in proposals %}
+        <tr>
+          <td>
+            <a href="{% url 'issues:issue' proposal.issue_id %}">#{{ proposal.issue_id }} — {{ proposal.issue.summary }}</a>
+            <div class="small text-muted">Currently {% if proposal.issue.issue_open %}open{% else %}closed{% endif %} · {{ proposal.issue.priority.name }}</div>
+          </td>
+          <td>
+            {% if proposal.action == "close" %}Close ticket{% else %}Reopen ticket{% endif %}
+            <div class="small">Status: {{ proposal.get_status_display }}</div>
+          </td>
+          <td class="text-break" style="max-width: 22rem; white-space: pre-wrap;">{{ proposal.rationale }}</td>
+          <td>{{ proposal.credential.name }}<div class="small text-muted text-break">{{ proposal.external_ref }}</div></td>
+          <td>{{ proposal.created_at }}</td>
+          <td>
+            {% if proposal.status == "pending" %}
+            <form method="post" action="{% url 'issues:review_decision' proposal.pk %}">
+              {% csrf_token %}
+              <button type="submit" name="decision" value="approve" class="btn btn-sm btn-primary" aria-label="Approve proposal {{ proposal.pk }}">Approve</button>
+              <button type="submit" name="decision" value="reject" class="btn btn-sm btn-outline-secondary" aria-label="Reject proposal {{ proposal.pk }}">Reject</button>
+            </form>
+            {% else %}
+              {{ proposal.get_status_display }}{% if proposal.reviewed_by %} by {{ proposal.reviewed_by.get_username }}{% endif %}
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+<p>No {{ filter_status }} agent proposals to review.</p>
+{% endif %}
+{% if page_obj.has_other_pages %}
+<nav aria-label="Agent review pages">
+{% if page_obj.has_previous %}<a href="?status={{ filter_status }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+{% if page_obj.has_next %}<a href="?status={{ filter_status }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1010,7 +1010,7 @@ Python 3.15 Docker CI, migrations check, CodeQL, standards and Snyk.
 No migrations, customer data updates or Paperclip installation changes.
 
 
-## Sprint PCL-B6 — Reject stale AI ticket proposals — In review
+## Sprint PCL-B6 — Reject stale AI ticket proposals — Complete (#266)
 
 **Goal:** prevent a delayed AI suggestion from closing or reopening a
 ticket after another operator has changed its status, priority or assignment.
@@ -1029,3 +1029,27 @@ idempotent replay, legacy safety, status via scoped GET, no extra IssueChange,
 and admin review. Migration must be additive, no data reset; CodeQL, Snyk,
 repository standards and migration drift checks pass. Paperclip native plugin
 and live customer rollout remain separately tracked.
+
+
+## Sprint PCL-B7 — Operational agent review workspace — In review
+
+**Outcome:** an authorized service-desk operator can review Paperclip
+agent suggestions in a usable dedicated ServDesk UI, without navigating
+the raw Django admin model. Build a paginated, responsive review queue
+showing ticket context, source, rationale, and status; add scoped status
+filters, menu navigation and explicit human Approve/Reject buttons.
+
+Security and business rules: require active staff with view_ticket,
+change_ticket and change_integrationproposal permissions, enforce
+CSRF-protected POST on every decision, and reuse the existing atomic,
+audited and stale-safe review service. Never let an API bearer token
+authorize a human decision. Show a clear outcome for accepted, rejected,
+previously decided or stale proposals. Preserve no-cache response headers.
+
+Acceptance: real Django tests covering anonymous redirects, no-role
+403, CSRF failure, GET mutation denial, permitted approval and audit,
+rejection, stale proposals, duplicate submits, queue filtering and
+privacy. Existing Django/Docker/CodeQL/security/standards checks must
+pass. No migration, new dependency, live customer deployment or
+Paperclip repository modification. The native Paperclip plugin remains
+its own separate next milestone.

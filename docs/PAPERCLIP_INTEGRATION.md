@@ -293,3 +293,29 @@ trustworthy snapshot. Approval invalidates them as `stale` rather than
 assuming the ticket is unchanged. They may still be rejected without
 modifying the ticket. Duplicate submissions with the same idempotency
 key preserve the original snapshot and never refresh their authority.
+
+
+## Reviewer workspace (human operator interface)
+
+Authorized delegated staff can review and act on agent suggestions at
+`/issues/reviews/` using the normal ServDesk interface. A **Agent reviews**
+navigation link appears only for staff with review permissions. The queue
+shows the source connector, original Paperclip reference, linked ticket,
+current ticket status/priority, suggested action, complete rationale, and
+creation time. Filter to pending, approved, rejected, stale, or all; records
+are paginated 20 per page.
+
+Review requires an authenticated active **staff user** with
+`issues.view_issue`, `issues.change_issue` and
+`issues.change_integrationproposal`. There are no default credentials.
+Only an explicit CSRF-protected POST can approve or reject. Approval uses
+the existing transactional audited status service and checks the proposal's
+stored ticket-state/audit preconditions; stale proposals produce **no**
+ticket update. Rejection leaves the ticket unchanged. A repeat POST cannot
+apply a second transition. Unauthorized users receive 403, anonymous
+users redirect to login, and Bearer integration keys alone cannot access
+the review UI.
+
+The integration API remains read-only except for **creating suggestions**;
+the decision endpoints accept only Django session authentication with CSRF.
+There is still no native Paperclip plugin or production deployment claim.
