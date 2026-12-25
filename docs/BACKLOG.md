@@ -127,10 +127,10 @@ installed-version compatibility. Do not treat the proposal as already deployed.
 | ID | Priority | User outcome | Points | State | Dependency |
 |---|---|---|---:|---|---|
 | PCL-001 | P1 | Confirm Paperclip's actual installed version, SDK/plugin extension contract, event model, license and secure connection architecture | 3 | Ready for discovery | #258; official SDK, existing install compatibility |
-| PCL-002 | P1 | Expose versioned, scoped, authenticated ticket list/detail and permitted write endpoints with RBAC, audit and rate limits | 8 | Read-only API merged (#261); human-reviewed proposal B2 in review; broader writeback remains planned | PCL-001; API-001 policy and service boundaries |
+| PCL-002 | P1 | Expose versioned, scoped, authenticated ticket list/detail and permitted write endpoints with RBAC, audit and rate limits | 8 | Read-only API (#261), supervised proposals (#262) and stale protection (#266) merged; human review workspace B7 in review | PCL-001; API-001 policy and service boundaries |
 | PCL-003 | P1 | Package independent open-source Paperclip plugin with manifest, connection UI, secret handling, health checks, Docker and CI | 5 | Planned | PCL-001; independent repo and license checks |
 | PCL-004 | P1 | Import/link tickets to Paperclip tasks with stable external IDs, idempotency, agent routing and reconnect/replay safety | 5 | Audited change feed (#264) and ascending new-ticket discovery (#265) merged; plugin linking still planned | PCL-002 and PCL-003 |
-| PCL-005 | P1 | Return AI-generated draft solutions and audited status suggestions only through explicit human approval | 5 | Server-side human-reviewed proposals merged (#262); real HTTP probe merged (#263); stale-proposal protection B6 in review; plugin workflow planned | PCL-004; permission-scoped writeback |
+| PCL-005 | P1 | Return AI-generated draft solutions and audited status suggestions only through explicit human approval | 5 | Server-side human-reviewed proposals merged (#262); real HTTP probe merged (#263); stale-proposal safety merged (#266); staffed review workspace B7 in review; native plugin workflow planned | PCL-004; permission-scoped writeback |
 | PCL-006 | P1 | Verify synthetic end-to-end integration, negative permissions, duplicate protection, install/upgrade/rollback runbook and release handoff | 5 | Planned | PCL-005; test environments, supported versions |
 
 **MVP exit gate:** tested connection to a compatible Paperclip instance;
