@@ -1031,7 +1031,7 @@ repository standards and migration drift checks pass. Paperclip native plugin
 and live customer rollout remain separately tracked.
 
 
-## Sprint PCL-B7 — Operational agent review workspace — In review
+## Sprint PCL-B7 — Operational agent review workspace — Complete (#267)
 
 **Outcome:** an authorized service-desk operator can review Paperclip
 agent suggestions in a usable dedicated ServDesk UI, without navigating
@@ -1053,3 +1053,19 @@ privacy. Existing Django/Docker/CodeQL/security/standards checks must
 pass. No migration, new dependency, live customer deployment or
 Paperclip repository modification. The native Paperclip plugin remains
 its own separate next milestone.
+
+
+## Cross-repository Paperclip plugin handoff — underway
+
+The independent public plugin repository is
+https://github.com/drakeg/paperclip-servdesk . Initial native SDK connector
+and opt-in network connection test merged in plugin PR #1. Manual read-only
+preview merged in plugin PR #3; CI uses Node 24, official SDK, Vitest,
+TypeScript and build checks. Renovate setup merged in plugin PR #2.
+
+The plugin is **not installed** into the existing Paperclip deployment and
+is not production-ready. Remaining: durable idempotent mapping to Paperclip
+company issues, supervised writeback UI, isolated plugin install against a
+compatible Paperclip revision, full synthetic ticket round trip and versioned
+release/rollback handoff. Do not change the Paperclip core repository from
+this Tickets development session.

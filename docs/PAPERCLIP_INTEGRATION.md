@@ -319,3 +319,19 @@ the review UI.
 The integration API remains read-only except for **creating suggestions**;
 the decision endpoints accept only Django session authentication with CSRF.
 There is still no native Paperclip plugin or production deployment claim.
+
+
+## Independent plugin implementation
+
+The separate public [Paperclip ServDesk connector](https://github.com/drakeg/paperclip-servdesk)
+implements the official Paperclip SDK manifest, a worker with protected
+secret-reference support and a manually initiated read-only connection test
+(plugin PR #1), plus a bounded ticket preview in Paperclip UI (plugin PR #3).
+Each passed its respective Node 24 TypeScript/Vitest/build CI. This is NOT
+an installed production plugin or an agent issue sync. Current ServDesk
+remains the source of truth and does not change the Paperclip core code.
+
+The existing Paperclip deployment will be configured by the user in the
+separate Paperclip chat **after** the independently tested plugin demonstrates
+idempotent issue linking, customer/instance scoping, human-approved proposal
+round trips, release compatibility and rollback instructions.
